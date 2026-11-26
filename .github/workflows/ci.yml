@@ -56,3 +56,35 @@ jobs:
       - name: Audit runtime dependencies
         working-directory: actionguard-desktop
         run: pnpm audit --prod
+
+  knip:
+    name: knip (unused files, exports, dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: actionguard-desktop
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/actionguard-engine
+          path: actionguard-engine
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: actionguard-desktop/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install the engine
+        working-directory: actionguard-engine
+        run: pnpm install --frozen-lockfile
+      - name: Build the engine
+        working-directory: actionguard-engine
+        run: pnpm run build
+      - name: Install
+        working-directory: actionguard-desktop
+        run: pnpm install --frozen-lockfile
+      - name: Knip
+        working-directory: actionguard-desktop
+        run: pnpm run knip

@@ -8,7 +8,7 @@
 import { isUiLocale, UI_LOCALES } from './i18n/index.ts';
 import type { NotifyStyle } from './platform/adapter.ts';
 
-export type GuardMode = 'neutralize' | 'warn' | 'off';
+type GuardMode = 'neutralize' | 'warn' | 'off';
 
 export interface Config {
   /**

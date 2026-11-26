@@ -19,8 +19,9 @@ Thank you for helping. This program reads the clipboard, so changes are reviewed
 |---|---|
 | `pnpm run typecheck` | `tsc --noEmit` (strict, `erasableSyntaxOnly`) |
 | `pnpm test` | Node's test runner on the TypeScript sources. On Windows a few tests start the real PowerShell helper, idle: they never read or write the clipboard and show no notification. |
-| `pnpm run build` | `dist/ag-desktop.mjs` (one ESM file, engine bundled) plus `dist/helper/*.ps1`, after checking the helper hashes |
+| `pnpm run build` | `dist/ag-desktop.mjs` (a small launcher that turns on Node's compile cache) and the program file it loads (`dist/ag-desktop-bin-*.mjs`, engine bundled), plus `dist/helper/*.ps1`, after checking the helper hashes |
 | `pnpm run check` | typecheck + test + build. **Must pass before a pull request is merged.** |
+| `pnpm run knip` | Lists unused files, exports and dependencies with [Knip](https://knip.dev) (fetched by `pnpm dlx`, not a dependency; CI runs it on Linux) |
 | `pnpm run pin-helper` | Recompute the SHA-256 of `helper/*.ps1` into `src/platform/windows/pinned.ts` (`-- --check` only verifies) |
 | `pnpm run smoke` | Windows only, on a real desktop: real clipboard, real notification. Saves and restores your clipboard text; refuses if it could not restore what is there. Never runs in CI. |
 | `npm start` | Run the guard from source |
@@ -48,7 +49,7 @@ scripts/                build, pin-helper, smoke
 
 1. **Clipboard text never leaves memory.** No log line, file, status field, notification, error message or test snapshot may contain it. If you add anything that writes or displays, add a test that plants a marker in the clipboard text and asserts it is absent from the output (see `clipboard-guard.test.ts` and `service-cli.test.ts`).
 2. **Decisions in TypeScript, mechanics in the helper.** New logic goes into `src/core/` as pure functions with injected adapters and gets unit tests. The helper stays small and dumb.
-3. **The helper keeps its rules** (listed at the top of the file and enforced by `test/integrity.test.ts`): Windows PowerShell 5.1 only; no compiled code (`Add-Type` with source, P/Invoke, reflection into native functions); no `Invoke-Expression` or script text built from data; no network; no writes except the Startup shortcut and the notification identity; ASCII with LF line endings; replies carry codes, never exception messages; private clipboard content is not read. After any edit run `pnpm run pin-helper` and commit the script and the new hash together.
+3. **The helper keeps its rules** (listed at the top of the file and enforced by `test/integrity.test.ts`): Windows PowerShell 5.1 only; no compiled code (`Add-Type` with source, P/Invoke, reflection into native functions) except the one fixed declaration of `GetClipboardSequenceNumber`; no `Invoke-Expression` or script text built from data; no network; no writes except the Startup shortcut and the notification identity; ASCII with LF line endings; replies carry codes, never exception messages; private clipboard content is not read. After any edit run `pnpm run pin-helper` and commit the script and the new hash together.
 4. **Treat every input as hostile:** clipboard text, process names, paths, command lines, helper output, settings, status and request files. Cap lengths before matching, validate shapes, never interpolate into a command or a path.
 5. **Regular expressions must be linear.** No nested unbounded quantifiers; bounded repeats (`\s{1,8}`) instead of `\s+` where another pattern follows. Add a timing case for new patterns that run on clipboard text.
 6. **Fail safe.** When something cannot be checked, say "could not check". Never turn an error into "no warning signs".

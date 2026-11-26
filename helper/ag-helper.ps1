@@ -9,9 +9,11 @@
 # for (replace clipboard text, show a notification, manage the Startup shortcut).
 #
 # Rules this file must keep (they are part of the threat model):
-#   - Plain Windows PowerShell 5.1. No compiled code: no "Add-Type" with source
-#     text, no reflection into native functions. Only signed .NET Framework
-#     assemblies are loaded.
+#   - Plain Windows PowerShell 5.1. Only signed .NET Framework assemblies are
+#     loaded. The one piece of compiled code is a fixed one-line declaration of
+#     the Windows function GetClipboardSequenceNumber (see "clipboard" below);
+#     no other "Add-Type" with source text, no reflection into native
+#     functions.
 #   - No Invoke-Expression and no script text built from data. Everything that
 #     arrives on stdin is data.
 #   - No network access.
@@ -106,6 +108,31 @@ $script:FormatCloud = 'CanUploadToCloudClipboard'
 # from the history unseen.
 $script:FormatHistoryItem = 'ClipboardHistoryItemId'
 
+# Windows numbers every change of the clipboard (GetClipboardSequenceNumber
+# in user32.dll). Reading that number costs almost nothing, so the clipboard
+# is opened and its text read only when the number has changed since the last
+# complete look, instead of several times per second. This needs the one
+# piece of compiled code in the helper: the fixed declaration below, compiled
+# in memory by the C# compiler of the .NET Framework (signed by Microsoft) the
+# first time the clipboard is watched (before the "watch" request is
+# answered). It is a constant; nothing from outside goes into it. If it cannot
+# be compiled (for example where an application control policy forbids it),
+# or Windows answers 0 (no clipboard access), the helper reads the clipboard
+# on every look, as before.
+$script:SeqTried = $false
+$script:SeqApi = $false
+$script:LastSeq = $null
+
+function Initialize-ClipboardSequence {
+  $script:SeqTried = $true
+  try {
+    Add-Type -Namespace 'ActionGuard' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'
+    $script:SeqApi = ([ActionGuard.ClipboardSequence]::GetClipboardSequenceNumber() -ne 0)
+  } catch {
+    $script:SeqApi = $false
+  }
+}
+
 function Get-Fingerprint([string]$Text) {
   $bytes = [System.Text.Encoding]::Unicode.GetBytes($script:Salt + $Text)
   return ([string]$Text.Length) + ':' + [System.Convert]::ToBase64String($script:Sha.ComputeHash($bytes))
@@ -188,20 +215,29 @@ function Get-SnapshotFingerprint($Snapshot) {
 }
 
 function Invoke-ClipboardPoll {
+  $seq = $null
+  if ($script:SeqApi) {
+    $seq = [ActionGuard.ClipboardSequence]::GetClipboardSequenceNumber()
+    # Nothing was copied since the last complete look: there is nothing to read.
+    if (($seq -ne 0) -and ($seq -eq $script:LastSeq)) { return }
+  }
   $snapshot = $null
   try { $snapshot = Get-ClipboardSnapshot } catch {
     # Another program has the clipboard open. Windows already retried for
-    # about a second; wait a little longer before the next look.
+    # about a second; wait a little longer before the next look (which reads
+    # again, because the last look was not complete).
     $script:ClipErrors++
     $script:ClipDelay = [Math]::Max(1000, $script:ClipMs)
     return
   }
+  $script:LastSeq = $seq
   $script:ClipDelay = $script:ClipMs
   $fingerprint = 'none'
   if ($snapshot.kind -eq 'text') {
     $fingerprint = Get-Fingerprint $snapshot.text
-    if ($snapshot.text.Length -gt 20000) {
-      # Large text is expensive to re-read; look less often while it stays there.
+    if ((-not $script:SeqApi) -and ($snapshot.text.Length -gt 20000)) {
+      # Without the change number, large text is read again on every look,
+      # which is expensive; look less often while it stays there.
       $script:ClipDelay = [Math]::Min(2000, $script:ClipMs * (1 + [int]($snapshot.text.Length / 20000)))
     }
   } elseif ($snapshot.kind -eq 'private') {
@@ -672,9 +708,12 @@ function Invoke-Watch($Request) {
     }
     $script:BrowserNames = $set
   }
+  # Prepare the change number before answering, so the first look comes right after the answer.
+  if ($clip -and -not $script:SeqTried) { Initialize-ClipboardSequence }
   if ($clip -and -not $script:WatchClip) {
     # Forget what was seen so that the current content is reported once.
     $script:LastFp = $null
+    $script:LastSeq = $null
     $script:NextClip = 0
   }
   if ($procs -and -not $script:WatchProcs) {
@@ -752,7 +791,7 @@ function Invoke-RequestLine([string]$Line) {
           ok = $true; up = [long]$script:Clock.ElapsedMilliseconds; clipErrors = $script:ClipErrors; procErrors = $script:ProcErrors
           windows = $script:Windows.Count; clip = $script:WatchClip; procs = $script:WatchProcs
           cpu = [long]$self.TotalProcessorTime.TotalMilliseconds; mem = [long]($self.PrivateMemorySize64 / 1048576)
-          loops = [long]$script:Loops
+          loops = [long]$script:Loops; seq = $script:SeqApi
         }
         $self.Dispose()
       }

@@ -46,7 +46,7 @@ export const FILES = Object.freeze({
 
 /**
  * The folder holding `ag-helper.ps1` and `ag-launch.ps1`. In the built
- * program it is `helper/` next to the bundle; in a source checkout it is
+ * program it is `helper/` next to the program files; in a source checkout it is
  * `helper/` at the project root.
  */
 export function helperDir(moduleUrl: string = import.meta.url): string {
@@ -58,10 +58,14 @@ export function helperDir(moduleUrl: string = import.meta.url): string {
   return candidates[0] ?? path.join(here, 'helper');
 }
 
-/** Path of the program file that was started (the bundle, or `src/bin.ts` in a source checkout). */
+/** File name of the built program (the small launcher that scripts/build.ts writes into dist/). */
+export const PROGRAM_FILE = 'ag-desktop.mjs';
+
+/** Path of the program file to start (the built launcher, or `src/bin.ts` in a source checkout). */
 export function cliEntry(moduleUrl: string = import.meta.url): string {
   const here = fileURLToPath(moduleUrl);
-  // In the bundle this module *is* the entry file. In a source checkout it
-  // sits next to bin.ts.
-  return path.basename(here) === 'paths.ts' ? path.join(path.dirname(here), 'bin.ts') : here;
+  // In a source checkout this module sits next to bin.ts. In the build it is
+  // part of the program file that the launcher loads, which sits next to the
+  // launcher.
+  return path.join(path.dirname(here), path.basename(here) === 'paths.ts' ? 'bin.ts' : PROGRAM_FILE);
 }

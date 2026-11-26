@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { cliEntry, helperDir } from '../src/paths.ts';
 import { AdapterError } from '../src/platform/adapter.ts';
@@ -36,15 +36,20 @@ test('the helper scripts are plain ASCII with LF line endings, so every checkout
   assert.match(readFileSync(path.join(root, '.gitattributes'), 'utf8'), /helper\/\*\.ps1 text eol=lf/);
 });
 
-test('the helper keeps its rules: no compiled code, no code built from data, no network, no writing content to disk', () => {
+/** The one piece of compiled code the helper may contain: a constant declaration of one Windows function. */
+const SEQUENCE_DECLARATION = `Add-Type -Namespace 'ActionGuard' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'`;
+
+test('the helper keeps its rules: no compiled code beyond one fixed declaration, no code built from data, no network, no writing content to disk', () => {
   // Comments are stripped first: the rules are described in them.
-  const code = read(HELPER_SCRIPT)
+  const lines = read(HELPER_SCRIPT)
     .toString('latin1')
     .split('\n')
-    .filter((l) => !l.trim().startsWith('#'))
-    .join('\n');
+    .filter((l) => !l.trim().startsWith('#'));
+  // The clipboard change counter is declared once, as a constant, and nothing else is compiled.
+  assert.equal(lines.filter((l) => l.trim() === SEQUENCE_DECLARATION).length, 1, 'the GetClipboardSequenceNumber declaration is present exactly once, unchanged');
+  const code = lines.filter((l) => l.trim() !== SEQUENCE_DECLARATION).join('\n');
   const forbidden: Array<[RegExp, string]> = [
-    [/-TypeDefinition|-MemberDefinition|-ReferencedAssemblies|DllImport|GetDelegateForFunctionPointer|GetProcAddress|Reflection\.Emit/i, 'compiled or native code'],
+    [/-TypeDefinition|-MemberDefinition|-ReferencedAssemblies|DllImport|extern\b|GetDelegateForFunctionPointer|GetProcAddress|Reflection\.Emit/i, 'compiled or native code'],
     [/Invoke-Expression|\biex\b|\[scriptblock\]::Create|ExecutionContext\.InvokeCommand|Invoke-Command/i, 'running text as code'],
     [/Invoke-WebRequest|Invoke-RestMethod|Net\.WebClient|Net\.Http|Net\.Sockets|Start-BitsTransfer|DownloadString|DownloadFile/i, 'network access'],
     [/Set-Content|Add-Content|Out-File|Export-Csv|Export-Clixml|Start-Transcript|WriteAllText|WriteAllBytes|Write-EventLog|> *\$/i, 'writing to disk or logs'],
@@ -152,4 +157,9 @@ test('paths that cannot be quoted safely are refused, not escaped', () => {
 test('the helper folder and the entry file are found from a source checkout', () => {
   assert.equal(path.normalize(helperDir()), path.normalize(helperFolder));
   assert.equal(path.basename(cliEntry()), 'bin.ts');
+});
+
+test('in the build, the entry file is the launcher next to the program file (the sign-in shortcut starts it)', () => {
+  const dist = path.join(root, 'dist');
+  assert.equal(cliEntry(pathToFileURL(path.join(dist, 'ag-desktop-bin-ABC123.mjs')).href), path.join(dist, 'ag-desktop.mjs'));
 });

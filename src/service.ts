@@ -36,8 +36,8 @@ export interface ServiceDeps {
   pid: number;
 }
 
-export const HEARTBEAT_MS = 5_000;
-export const CONTROL_POLL_MS = 1_000;
+const HEARTBEAT_MS = 5_000;
+const CONTROL_POLL_MS = 1_000;
 
 export type StartResult =
   | { started: true }

@@ -47,7 +47,7 @@ export interface LaunchSignals {
 }
 
 /** True when another program can drive the browser and read its data. */
-export function isRemoteControl(s: LaunchSignals): boolean {
+function isRemoteControl(s: LaunchSignals): boolean {
   return s.debugPort || s.debugPipe || s.marionette || s.debuggerServer;
 }
 
@@ -88,7 +88,7 @@ export function isInteresting(s: LaunchSignals): boolean {
 }
 
 /** The profile folders named on the command line (empty list: the browser's default). */
-export function profileDirs(family: BrowserFamily, args: BrowserArgs): string[] {
+function profileDirs(family: BrowserFamily, args: BrowserArgs): string[] {
   return family.engine === 'gecko' ? switchValues(args, 'profile') : switchValues(args, 'user-data-dir');
 }
 

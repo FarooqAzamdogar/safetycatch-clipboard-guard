@@ -9,6 +9,6 @@
 // test/integrity.test.ts fails when a hash here does not match the file.
 
 export const PINNED_HELPERS: Readonly<Record<string, string>> = Object.freeze({
-  'ag-helper.ps1': '40768bc9effba0b67a4eb6631269b7a5ff8c1deeb03f567a3ae311daee14fade',
+  'ag-helper.ps1': 'eab1a48fd4ce50ed622a6e113124e33f79b72069ce3cda33b970d996920f63b2',
   'ag-launch.ps1': '3d011e5bd39eeb4c5109e27dc199c82df797a1e50bba70d69499194ca2c494c5',
 });

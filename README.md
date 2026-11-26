@@ -13,7 +13,7 @@ Everything happens on your computer. Nothing is uploaded. There is no account an
 
 ## Install and run
 
-You need [Node.js](https://nodejs.org/) 22.18 or newer. Windows PowerShell 5.1 is already part of Windows. No administrator rights are needed and nothing is compiled on your machine.
+You need [Node.js](https://nodejs.org/) 22.18 or newer. Windows PowerShell 5.1 is already part of Windows. No administrator rights are needed and no program is built or installed on your machine. (The helper only has Windows PowerShell compile, in memory, a one-line declaration of the Windows function that counts clipboard changes; see [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).)
 
 ```powershell
 # in the ActionGuard folder, once
@@ -156,11 +156,11 @@ Please read these. A guard that overstates what it does is dangerous.
 - **Unsigned.** The helper is a PowerShell script started with `-ExecutionPolicy Bypass`, checked against a hash built into the program. Organisations that only allow signed scripts will block it. A natively signed service is the plan for version 2.
 - **Do Not Disturb** hides notification banners. The clipboard is still replaced; set `notify` to `both` or `window` if you want an alert you cannot miss.
 - **Languages.** Alerts and prompts are translated by machine into Spanish, French, Portuguese, Arabic, Hindi, Urdu and Indonesian and still need review by native speakers. Other command-line text is English.
-- **Cost.** Two background processes: Node (about 60 MB, 0.15 % of one processor core) and PowerShell (about 80 MB, 0.7 to 1.3 % of one core, more while many browser processes start). Measured on one 8-core machine.
+- **Cost.** Two background processes: Node (about 60 MB, 0.15 % of one processor core) and PowerShell (about 80 MB private memory; with the clipboard left alone 0.4 to 0.9 % of one core, more while many browser processes start). Measured on one 8-core laptop; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## How it works, briefly
 
-A Node.js service makes every decision. A small PowerShell script (`helper/ag-helper.ps1`) is the only part that touches Windows: it watches the clipboard and the process list, and shows notifications. They talk over the helper's standard input and output, one JSON object per line. The helper contains no compiled code, is verified by SHA-256 before every start, is restarted with a growing delay if it stops, and exits by itself when the service is gone. See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+A Node.js service makes every decision. A small PowerShell script (`helper/ag-helper.ps1`) is the only part that touches Windows: it watches the clipboard and the process list, and shows notifications. They talk over the helper's standard input and output, one JSON object per line. The helper contains no compiled code apart from a one-line declaration of the Windows function that counts clipboard changes, is verified by SHA-256 before every start, is restarted with a growing delay if it stops, and exits by itself when the service is gone. See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 
 ## Development
 
@@ -177,7 +177,7 @@ The smoke run refuses to start unless called through `pnpm run smoke`, and stops
 
 | Package | Version | License | Why |
 |---|---|---|---|
-| [actionguard-engine](../actionguard-engine/) | 0.1.0 (sibling folder) | Apache-2.0, rules CC-BY-4.0 | Analyses clipboard text as a possible paste-and-run command and provides the translated rule titles. Pure TypeScript, no network. Bundled into `dist/ag-desktop.mjs` together with its one dependency, `tldts` 7.6.0 (MIT; Public Suffix List data, MPL-2.0). |
+| [actionguard-engine](../actionguard-engine/) | 0.1.1 (`link:../actionguard-engine`) | Apache-2.0, rules CC-BY-4.0 | Analyses clipboard text as a possible paste-and-run command and provides the translated rule titles. Pure TypeScript, no network. Bundled into the program file in `dist/` together with its one dependency, `tldts` 7.6.0 (MIT; Public Suffix List data, MPL-2.0). |
 
 No other runtime dependency and no native add-on. Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. `pnpm audit --prod`: 0 vulnerabilities (2026-11-26). Windows components used at run time: Windows PowerShell 5.1, the .NET Framework and the Windows notification API, all part of Windows.
 

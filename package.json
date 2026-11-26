@@ -26,6 +26,7 @@
     "check": "node --run typecheck && node --run test && node --run build",
     "start": "node src/bin.ts start",
     "pin-helper": "node scripts/pin-helper.ts",
+    "knip": "node scripts/knip.ts",
     "smoke": "node scripts/smoke.ts --yes-change-my-clipboard-briefly"
   },
   "keywords": [

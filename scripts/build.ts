@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Build the distributable program:
-//   dist/ag-desktop.mjs        one ESM file (the engine is bundled in)
-//   dist/helper/ag-helper.ps1  the Windows helper, copied byte for byte
-//   dist/helper/ag-launch.ps1  the sign-in launcher, copied byte for byte
+//   dist/ag-desktop.mjs             a small launcher (src/launcher.ts) that turns
+//                                   on Node's compile cache, then loads...
+//   dist/ag-desktop-bin-<hash>.mjs  ...the program itself (the engine is bundled in)
+//   dist/helper/ag-helper.ps1       the Windows helper, copied byte for byte
+//   dist/helper/ag-launch.ps1       the sign-in launcher, copied byte for byte
 // The build fails when a helper script does not match the hash compiled into
 // the program, so a release can never ship a helper it would refuse to start.
 
@@ -13,20 +15,25 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { PROGRAM_FILE } from '../src/paths.ts';
 import { PINNED_HELPERS } from '../src/platform/windows/pinned.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 for (const [name, expected] of Object.entries(PINNED_HELPERS)) {
   const actual = createHash('sha256').update(readFileSync(`${root}helper/${name}`)).digest('hex');
-  if (actual !== expected) throw new Error(`helper/${name} does not match its pinned hash. Run: npm run pin-helper`);
+  if (actual !== expected) throw new Error(`helper/${name} does not match its pinned hash. Run: pnpm run pin-helper`);
 }
 
 if (existsSync(`${root}dist`)) rmSync(`${root}dist`, { recursive: true, force: true });
 
 await build({
-  entryPoints: [`${root}src/bin.ts`],
-  outfile: `${root}dist/ag-desktop.mjs`,
+  entryPoints: { [PROGRAM_FILE.replace(/\.mjs$/, '')]: `${root}src/launcher.ts` },
+  outdir: `${root}dist`,
+  outExtension: { '.js': '.mjs' },
+  // The program goes into its own file next to the launcher, so it is compiled after the cache is on.
+  splitting: true,
+  chunkNames: 'ag-desktop-[name]-[hash]',
   bundle: true,
   platform: 'node',
   format: 'esm',

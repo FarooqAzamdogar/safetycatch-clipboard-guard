@@ -361,8 +361,8 @@ test('"I am not a robot" wording alone, with nothing command-like around it, is 
     assert.equal((await guard.handle(clip(text))).action, 'clean', text);
   }
   assert.equal(rec.clipboardWrites.length + rec.notifications.length + rec.logs.length, 0);
-  // Engine 0.1.1 rates this wording alone as low; older engines needed the guard's own cap (medium). Either is below an alert.
-  assert.ok(['low', 'medium'].includes(assessClipboardText(LURE_ONLY, rec.analyze).level));
+  // The engine (0.1.1) rates this wording alone as low; the guard no longer needs a cap of its own.
+  assert.equal(assessClipboardText(LURE_ONLY, rec.analyze).level, 'low');
 });
 
 test('a risky link inside ordinary text is not "a dangerous command" (links are not this guard’s job)', async () => {

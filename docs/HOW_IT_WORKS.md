@@ -24,9 +24,9 @@ This document explains the design to someone who wants to check it, change it or
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Why this split.** The development machines run Windows Smart App Control, which blocks newly compiled unsigned programs and DLLs: no Rust, no Go, no native Node add-on, and no C# compiled from PowerShell (`Add-Type` with source text produces an unsigned assembly). What does run is signed software that is already there: `node.exe`, `powershell.exe` and the .NET Framework assemblies. So everything that needs a Windows API is done from a plain PowerShell script using only what those assemblies offer in public, and everything that needs judgement is done in TypeScript where it can be unit-tested on any system.
+**Why this split.** The development machines run Windows Smart App Control, which blocks newly compiled unsigned programs and DLL files: no Rust, no Go, no native Node add-on. What does run is signed software that is already there: `node.exe`, `powershell.exe` and the .NET Framework assemblies. So everything that needs a Windows API is done from a plain PowerShell script using what those assemblies offer, and everything that needs judgement is done in TypeScript where it can be unit-tested on any system. The one exception to "nothing compiled" is a fixed one-line declaration of `GetClipboardSequenceNumber` (see Clipboard below): PowerShell's `Add-Type` compiles it in memory with the .NET Framework's own signed C# compiler, and Smart App Control allows that because no new program file is started or loaded.
 
-**What that costs.** No clipboard change notification and no process-creation events are available that way, so both are polled; there are two processes of 60 to 90 MB each; the script is unsigned. The roadmap's native service removes all three.
+**What that costs.** No clipboard change notification and no process-creation events are available that way, so both are polled; there are two processes of 60 to 100 MB each; the script is unsigned. The roadmap's native service removes all three.
 
 ## The helper
 
@@ -42,19 +42,19 @@ When standard input closes (the service ended or was killed), the loop ends and 
 
 ### Clipboard
 
-Every `clipboardIntervalMs` (250 ms by default) the helper asks Windows for the clipboard's data object and its list of format names. Then, in this order:
+Every `clipboardIntervalMs` (250 ms by default) the helper asks Windows for the clipboard's sequence number (`GetClipboardSequenceNumber`), which Windows increases on every change. If it is the same as at the last complete look, nothing was copied and the clipboard is not opened at all; this is what the helper does almost all of the time. Otherwise it asks Windows for the clipboard's data object and its list of format names. Then, in this order:
 
 1. If the format `ExcludeClipboardContentFromMonitorProcessing` is present, or `CanIncludeInClipboardHistory` or `CanUploadToCloudClipboard` is present with the value 0 (or cannot be read), the content is **private**: the text is not read. One exception: if `ClipboardHistoryItemId` is present, the "exclude" format alone does not count. Windows adds both when the person picks an entry from clipboard history (Win+V); such an entry was allowed into the history when it was first copied, so it is not private, and skipping it would let a removed command come back unseen.
 2. Otherwise, if there is text, it is read and a salted SHA-256 of it is compared with the previous one. Only that fingerprint is kept between looks, never the text.
 3. If the fingerprint changed, one event goes to the service: format names, the two markers, and the text as base64 (cut at 400,000 characters, with a flag).
 
-Text the helper wrote itself (the replacement warning, a restore) updates the fingerprint so that it is not reported back as a new copy. While a very large text sits on the clipboard the helper looks less often (up to every two seconds), because reading a megabyte four times a second would be wasteful.
+Text the helper wrote itself (the replacement warning, a restore) updates the fingerprint so that it is not reported back as a new copy.
 
 Replacing text takes a condition: "only if the clipboard still holds what you reported as event number *n*". If the person has copied something else meanwhile, the helper leaves it alone.
 
 If another program holds the clipboard open, Windows refuses every read (after retrying for about a second). The helper counts these failures and waits a second before the next look. Every five seconds the service asks the helper for its counters; when the count has grown on two checks in a row it prints "The clipboard cannot be read right now... copied commands are NOT checked", records `clipboard-busy` in the operational log and sets `clipboardReadable: false` in the status file, and reports the recovery the same way. A guard that cannot see must not look as if all were well.
 
-There is no cheaper way to notice a change from PowerShell: the clipboard sequence number and the change-listener API are not exposed by any public .NET Framework class, and reaching them through internal classes or function pointers is exactly the kind of script that antivirus rightly distrusts. Measured cost of polling: about 0.3 ms per look for ordinary text.
+The sequence number is not exposed by any public .NET Framework class, so the helper declares that one Windows function itself: `Add-Type` with the constant text `[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();`, compiled in memory the first time the clipboard is watched (about a second, once). Nothing from outside goes into that text, the script is hash-pinned as a whole, and a test checks that this is the only compiled code in it. Where it cannot be compiled (for example under an application control policy that puts PowerShell in a restricted mode, which the service refuses anyway), or Windows answers 0, the helper falls back to reading the clipboard on every look, as version 0.1.0 did, and then looks less often (up to every two seconds) while a very large text sits on the clipboard. Measured cost, clipboard left alone: about 4 to 9 ms of CPU per second instead of 7 to 20 ms (see [PERFORMANCE.md](PERFORMANCE.md)).
 
 ### Processes
 
@@ -182,10 +182,10 @@ Only one guard runs per user: a lock file plus the heartbeat in the status file 
 |---|---|
 | Copy to replaced clipboard | 0.29 to 0.34 s in the smoke run (poll interval 250 ms) |
 | Engine analysis of a typical command | under 1 ms |
-| Helper, clipboard watch only | about 0.7 % of one core (idle PowerShell alone: 0.3 to 0.5 %) |
+| Helper, clipboard watch only, clipboard left alone | 0.4 to 0.9 % of one core with the sequence number (0.7 to 2 % when the clipboard was read on every look, as in 0.1.0); see [PERFORMANCE.md](PERFORMANCE.md) |
 | Helper, clipboard and browser watch, while other programs kept starting browsers | about 1.3 % of one core |
 | Service (Node) | about 0.15 % of one core |
-| Memory (private) | Node about 60 MB, PowerShell 70 to 90 MB |
+| Memory (private) | Node about 60 MB, PowerShell 70 to 85 MB |
 | Helper start | 0.5 s warm, 3 to 4 s cold |
 
 ## Porting

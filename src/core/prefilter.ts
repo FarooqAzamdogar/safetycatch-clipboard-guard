@@ -110,16 +110,8 @@ export function plainView(text: string): string {
     .replace(/(['"])\s{0,3}\+\s{0,3}\1/g, '');
 }
 
-export interface PrefilterOptions {
-  /**
-   * Do not count "I am not a robot" wording as a sign of a command. Used to
-   * ask: apart from that wording, is there anything command-like here?
-   */
-  ignoreLure?: boolean;
-}
-
 /** Decide whether clipboard text is worth analysing as a possible command. */
-export function looksLikeCommand(input: string, options: PrefilterOptions = {}): PrefilterResult {
+export function looksLikeCommand(input: string): PrefilterResult {
   const text = input.length > MAX_SCAN ? input.slice(0, MAX_SCAN) : input;
   const trimmed = text.trim();
   if (trimmed.length === 0) return drop('empty');
@@ -129,7 +121,7 @@ export function looksLikeCommand(input: string, options: PrefilterOptions = {}):
   if (COMMAND_WORD_RE.test(view) || COMMAND_PHRASE_RE.test(view)) return pass('command-word');
   if (NETWORK_PATH_RE.test(view)) return pass('network-path');
   if (OBFUSCATION_RE.test(text)) return pass('obfuscation');
-  if (!options.ignoreLure && LURE_RE.test(view)) return pass('lure-text');
+  if (LURE_RE.test(view)) return pass('lure-text');
 
   if (!/\s/.test(trimmed)) {
     // One unbroken token: a password, a name, a number, a link. A link to a

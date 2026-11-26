@@ -25,7 +25,7 @@ import { clipboardAlert, type ClipboardOutcome } from './alert-text.ts';
 import { analysisWindows, privacyReason, SELF_PROTECT_RULE, weakensGuard } from './clipboard-policy.ts';
 import { looksLikeCommand, type PrefilterReason } from './prefilter.ts';
 
-export type GuardAction =
+type GuardAction =
   /** The guard is switched off. */
   | 'off'
   /** No text on the clipboard. */
@@ -96,9 +96,6 @@ export interface GuardDeps {
 export const REPEAT_WINDOW_MS = 30_000;
 const UNCHECKED_REPORT_MS = 60_000;
 
-/** Engine rules that only recognise verification wording, not anything that runs. */
-const LURE_ONLY_RULES: ReadonlySet<string> = new Set(['cmd.fake-verification-text']);
-
 export interface Assessment {
   level: RiskLevel;
   rules: string[];
@@ -124,20 +121,14 @@ export function assessClipboardText(text: string, analyze: (text: string) => Ver
   }
   let level: RiskLevel = worst?.level ?? 'safe';
   const ids: string[] = worst ? worst.findings.map((f) => f.ruleId) : [];
-  // The engine rates "I am not a robot" wording as high wherever it appears,
-  // also in an ordinary sentence. That wording next to a command is a strong
-  // sign of an attack; on its own, with nothing command-like around it, it is
-  // just text, and replacing it on the clipboard would be a false alarm.
-  //
-  // The engine also rates the links inside the text. A risky link on its own
-  // ("see http://203.0.113.5/update.exe") is not a paste-and-run command, and
-  // telling someone "a dangerous command was removed" would be wrong. So the
-  // guard acts only when at least one command rule fired.
-  if (worst && levelRank(level) >= levelRank('high')) {
-    const command = worst.findings.filter((f) => f.ruleId.startsWith('cmd.') && levelRank(f.severity) >= levelRank('medium'));
-    if (command.length === 0) level = 'medium';
-    else if (command.every((f) => LURE_ONLY_RULES.has(f.ruleId)) && !looksLikeCommand(text, { ignoreLure: true }).pass) level = 'medium';
-  }
+  // Links are not this guard's job: a risky link in ordinary text ("see
+  // http://203.0.113.5/update.exe") is not a paste-and-run command, and
+  // telling someone "a dangerous command was removed" would be wrong. The
+  // engine (0.1.1) keeps a verdict below "high" when one link finding is high
+  // and no command rule is, but not yet when several medium link findings add
+  // up to "high", so the guard still checks that a command rule fired.
+  // ("I am not a robot" wording alone is rated low by the engine itself.)
+  if (worst && levelRank(level) >= levelRank('high') && !worst.findings.some((f) => !f.ruleId.startsWith('url.') && levelRank(f.severity) >= levelRank('medium'))) level = 'medium';
   if (selfTamper) {
     ids.unshift(SELF_PROTECT_RULE);
     if (levelRank(level) < levelRank('high')) level = 'high';

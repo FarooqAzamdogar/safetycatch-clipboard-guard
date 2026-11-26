@@ -21,7 +21,7 @@ import { cleanRuleIds, formatLogLine, parseRecent, type AlertRecord } from './co
 import { FILES } from './paths.ts';
 
 export const MAX_ALERT_LOG_BYTES = 512 * 1024;
-export const MAX_SERVICE_LOG_BYTES = 256 * 1024;
+const MAX_SERVICE_LOG_BYTES = 256 * 1024;
 /** A running guard writes its status at least this often; older means it is gone. */
 export const STALE_AFTER_MS = 20_000;
 /** Requests older than this are ignored, so an old "restore" can never fire late. */
@@ -40,7 +40,7 @@ export interface ControlResponse {
   code: string;
 }
 
-export interface StatusCounters {
+interface StatusCounters {
   copies: number;
   private: number;
   dropped: number;

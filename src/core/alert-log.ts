@@ -10,9 +10,9 @@
 
 import { isRiskLevel, type RiskLevel } from 'actionguard-engine';
 
-export type AlertKind = 'clipboard' | 'browser';
+type AlertKind = 'clipboard' | 'browser';
 
-export const ALERT_ACTIONS = ['neutralized', 'warned', 'neutralize-failed', 'superseded', 'restored', 'reported', 'unchecked'] as const;
+const ALERT_ACTIONS = ['neutralized', 'warned', 'neutralize-failed', 'superseded', 'restored', 'reported', 'unchecked'] as const;
 export type AlertAction = (typeof ALERT_ACTIONS)[number];
 
 export interface AlertRecord {
