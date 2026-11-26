@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
@@ -92,23 +92,23 @@ test('a command hidden after 250,000 characters of filler is still in one of the
 
 test('commands that switch the guard off or weaken it are recognised', () => {
   for (const text of [
-    'ag-desktop config set mode off',
-    'ag-desktop config set mode warn',
-    'ag-desktop   config   set   browserWatch   off',
-    'AG-DESKTOP RESTORE',
-    'ag-desktop stop',
-    'ag-desktop uninstall-startup',
-    'ag-desktop cleanup --data',
-    'node "C:\\tools\\ag-desktop.mjs" stop',
-    'npx ag-desktop --lang en restore',
-    'echo hi && ag-desktop restore',
+    'safetycatch-desktop config set mode off',
+    'safetycatch-desktop config set mode warn',
+    'safetycatch-desktop   config   set   browserWatch   off',
+    'SAFETYCATCH-DESKTOP RESTORE',
+    'safetycatch-desktop stop',
+    'safetycatch-desktop uninstall-startup',
+    'safetycatch-desktop cleanup --data',
+    'node "C:\\tools\\safetycatch-desktop.mjs" stop',
+    'npx safetycatch-desktop --lang en restore',
+    'echo hi && safetycatch-desktop restore',
   ]) {
     assert.equal(weakensGuard(text), true, text);
   }
 });
 
 test('harmless uses of the program name are not flagged', () => {
-  for (const text of ['ag-desktop status', 'ag-desktop start', 'ag-desktop config get mode', 'ag-desktop config set mode neutralize', 'ag-desktop config set notify both', 'ag-desktop log -n 5', 'I restored ag-desktop yesterday', 'my-ag-desktop stop']) {
+  for (const text of ['safetycatch-desktop status', 'safetycatch-desktop start', 'safetycatch-desktop config get mode', 'safetycatch-desktop config set mode neutralize', 'safetycatch-desktop config set notify both', 'safetycatch-desktop log -n 5', 'I restored safetycatch-desktop yesterday', 'my-safetycatch-desktop stop']) {
     assert.equal(weakensGuard(text), false, text);
   }
 });

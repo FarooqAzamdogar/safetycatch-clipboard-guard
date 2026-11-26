@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The browser remote-control launch watcher. It receives the browser
@@ -10,7 +10,7 @@
 // rule ids, the browser family, the process id and the cleaned file name of
 // the program that started the browser.
 
-import { levelRank, type RiskLevel } from 'actionguard-engine';
+import { levelRank, type RiskLevel } from 'safetycatch-engine';
 
 import type { Config } from '../config.ts';
 import type { BrowserProcessEvent, NotifyRequest, NotifyResult } from '../platform/adapter.ts';

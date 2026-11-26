@@ -1,10 +1,10 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Verdict } from 'actionguard-engine';
+import type { Verdict } from 'safetycatch-engine';
 
 import type { Config } from '../src/config.ts';
 import { assessClipboardText, ClipboardGuard, REPEAT_WINDOW_MS } from '../src/core/clipboard-guard.ts';
@@ -348,11 +348,11 @@ test('a failed restore keeps the text for another try', async () => {
 
 test('a pasted command that would switch the guard off is treated as dangerous', async () => {
   const { guard, rec } = setup();
-  const outcome = await guard.handle(clip('ag-desktop config set mode off'));
+  const outcome = await guard.handle(clip('safetycatch-desktop config set mode off'));
   assert.equal(outcome.action, 'neutralized');
   assert.equal(outcome.level, 'high');
   assert.equal(outcome.rules?.[0], SELF_PROTECT_RULE);
-  assert.match(rec.notifications[0]!.more, /switch off or weaken ActionGuard/);
+  assert.match(rec.notifications[0]!.more, /switch off or weaken SafetyCatch/);
 });
 
 test('"I am not a robot" wording alone, with nothing command-like around it, is not an alert', async () => {

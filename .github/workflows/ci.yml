@@ -17,44 +17,44 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         node: [22, 24]
     steps:
-      # The guard consumes the engine as "link:../actionguard-engine", so both
+      # The guard consumes the engine as "link:../safetycatch-engine", so both
       # repositories are checked out side by side, as they sit on a developer's disk.
       # Assumption: the engine lives in the same GitHub organisation or account.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: actionguard-desktop
+          path: safetycatch-clipboard-guard
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/actionguard-engine
-          path: actionguard-engine
+          repository: ${{ github.repository_owner }}/safetycatch-engine
+          path: safetycatch-engine
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: actionguard-desktop/package.json
+          package_json_file: safetycatch-clipboard-guard/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
       - name: Install the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: pnpm install --frozen-lockfile
       - name: Build the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: pnpm run build
       - name: Install
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm install --frozen-lockfile
       - name: Helper hashes are pinned
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm run pin-helper -- --check
       # On Windows this also starts the real PowerShell helper (idle: it does not
       # touch the clipboard) and checks that no helper process is left behind.
       # The clipboard smoke run (pnpm run smoke) is never run in CI.
       - name: Typecheck, test and build
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm run check
       - name: Audit runtime dependencies
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm audit --prod
 
   knip:
@@ -63,28 +63,28 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: actionguard-desktop
+          path: safetycatch-clipboard-guard
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/actionguard-engine
-          path: actionguard-engine
+          repository: ${{ github.repository_owner }}/safetycatch-engine
+          path: safetycatch-engine
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: actionguard-desktop/package.json
+          package_json_file: safetycatch-clipboard-guard/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - name: Install the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: pnpm install --frozen-lockfile
       - name: Build the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: pnpm run build
       - name: Install
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm install --frozen-lockfile
       - name: Knip
-        working-directory: actionguard-desktop
+        working-directory: safetycatch-clipboard-guard
         run: pnpm run knip

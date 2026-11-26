@@ -1,8 +1,8 @@
-# ActionGuard Desktop - sign-in launcher
-# Copyright 2026 The ActionGuard Authors
+# SafetyCatch Desktop - sign-in launcher
+# Copyright 2026 The SafetyCatch Authors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Started by the Startup-folder shortcut that "ag-desktop install-startup"
+# Started by the Startup-folder shortcut that "safetycatch-desktop install-startup"
 # creates. It starts the guard without a visible console window and exits.
 # Both paths arrive as arguments (data); nothing here is built into script text.
 # ASCII only.

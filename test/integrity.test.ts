@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The helper scripts: their pinned hashes, the rules they must keep, and the
@@ -37,7 +37,7 @@ test('the helper scripts are plain ASCII with LF line endings, so every checkout
 });
 
 /** The one piece of compiled code the helper may contain: a constant declaration of one Windows function. */
-const SEQUENCE_DECLARATION = `Add-Type -Namespace 'ActionGuard' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'`;
+const SEQUENCE_DECLARATION = `Add-Type -Namespace 'SafetyCatch' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'`;
 
 test('the helper keeps its rules: no compiled code beyond one fixed declaration, no code built from data, no network, no writing content to disk', () => {
   // Comments are stripped first: the rules are described in them.
@@ -111,7 +111,7 @@ test('verification accepts the real files and refuses anything else', async () =
 });
 
 test('the helper is started without a shell, without a profile, by file', () => {
-  assert.deepEqual(helperArgs('C:\\x y\\ag-helper.ps1'), ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\x y\\ag-helper.ps1']);
+  assert.deepEqual(helperArgs('C:\\x y\\safetycatch-helper.ps1'), ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\x y\\safetycatch-helper.ps1']);
 });
 
 test('PowerShell is taken from the Windows folder, never from PATH', () => {
@@ -124,8 +124,8 @@ test('PowerShell is taken from the Windows folder, never from PATH', () => {
 
 const input = {
   nodePath: 'C:\\Program Files\\nodejs\\node.exe',
-  cliPath: 'C:\\Users\\Sam Example\\my=project\\dist\\ag-desktop.mjs',
-  launcherPath: 'C:\\Users\\Sam Example\\my=project\\dist\\helper\\ag-launch.ps1',
+  cliPath: 'C:\\Users\\Sam Example\\my=project\\dist\\safetycatch-desktop.mjs',
+  launcherPath: 'C:\\Users\\Sam Example\\my=project\\dist\\helper\\safetycatch-launch.ps1',
   powershellPath: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
   visible: false,
 };
@@ -133,16 +133,16 @@ const input = {
 test('the hidden sign-in shortcut runs the launcher by file and passes both paths as quoted arguments', () => {
   assert.deepEqual(startupSpec(input), {
     target: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
-    args: '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\\Users\\Sam Example\\my=project\\dist\\helper\\ag-launch.ps1" -Node "C:\\Program Files\\nodejs\\node.exe" -Cli "C:\\Users\\Sam Example\\my=project\\dist\\ag-desktop.mjs"',
+    args: '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\\Users\\Sam Example\\my=project\\dist\\helper\\safetycatch-launch.ps1" -Node "C:\\Program Files\\nodejs\\node.exe" -Cli "C:\\Users\\Sam Example\\my=project\\dist\\safetycatch-desktop.mjs"',
     workingDirectory: 'C:\\Users\\Sam Example\\my=project\\dist',
-    description: 'ActionGuard Desktop: clipboard and browser guard',
+    description: 'SafetyCatch Desktop: clipboard and browser guard',
   });
 });
 
 test('the visible sign-in shortcut starts the program directly', () => {
   const spec = startupSpec({ ...input, visible: true });
   assert.equal(spec.target, input.nodePath);
-  assert.equal(spec.args, '"C:\\Users\\Sam Example\\my=project\\dist\\ag-desktop.mjs" start --background');
+  assert.equal(spec.args, '"C:\\Users\\Sam Example\\my=project\\dist\\safetycatch-desktop.mjs" start --background');
 });
 
 test('paths that cannot be quoted safely are refused, not escaped', () => {
@@ -161,5 +161,5 @@ test('the helper folder and the entry file are found from a source checkout', ()
 
 test('in the build, the entry file is the launcher next to the program file (the sign-in shortcut starts it)', () => {
   const dist = path.join(root, 'dist');
-  assert.equal(cliEntry(pathToFileURL(path.join(dist, 'ag-desktop-bin-ABC123.mjs')).href), path.join(dist, 'ag-desktop.mjs'));
+  assert.equal(cliEntry(pathToFileURL(path.join(dist, 'safetycatch-desktop-bin-ABC123.mjs')).href), path.join(dist, 'safetycatch-desktop.mjs'));
 });

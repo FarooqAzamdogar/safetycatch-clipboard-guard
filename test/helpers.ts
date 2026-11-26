@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Test helpers.
@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { analyzeCommand, type Verdict } from 'actionguard-engine';
+import { analyzeCommand, type Verdict } from 'safetycatch-engine';
 
 import { DEFAULT_CONFIG, type Config } from '../src/config.ts';
 import type { AlertRecord } from '../src/core/alert-log.ts';
@@ -201,7 +201,7 @@ export class FakeAdapter implements PlatformAdapter {
   startError: Error | null = null;
   started = 0;
   stopped = 0;
-  startup: StartupStatus = { installed: false, location: 'C:\\fake\\Startup\\ActionGuard Desktop.lnk', target: null, args: null };
+  startup: StartupStatus = { installed: false, location: 'C:\\fake\\Startup\\SafetyCatch Desktop.lnk', target: null, args: null };
   installed: Array<{ spec: StartupSpec; directory: string | undefined }> = [];
   identityRemoved = 0;
   clipboardErrors = 0;
@@ -256,7 +256,7 @@ export class FakeAdapter implements PlatformAdapter {
 }
 
 /** A fresh empty folder under the system temp folder, removed by the returned function. */
-export function tempDir(prefix = 'ag-desktop-test-'): { dir: string; remove: () => void } {
+export function tempDir(prefix = 'safetycatch-desktop-test-'): { dir: string; remove: () => void } {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
   return { dir, remove: () => rmSync(dir, { recursive: true, force: true }) };
 }

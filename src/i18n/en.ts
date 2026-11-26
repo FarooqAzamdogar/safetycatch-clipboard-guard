@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // English message catalog: the source language. Every other locale must have
@@ -17,20 +17,20 @@ export const EN = {
   // ---- clipboard alerts -------------------------------------------------
   'clip.title': 'Do not paste! Dangerous command found',
   'clip.body.neutralized':
-    'Something just put a dangerous command on your clipboard. ActionGuard removed it. Do not paste anything into Run, PowerShell or Terminal because a web page, email or chat told you to.',
+    'Something just put a dangerous command on your clipboard. SafetyCatch removed it. Do not paste anything into Run, PowerShell or Terminal because a web page, email or chat told you to.',
   'clip.body.warned':
     'Something just put a dangerous command on your clipboard. It is still there. Do not paste it into Run, PowerShell or Terminal. Copy something else to replace it.',
   'clip.body.failed':
-    'Something just put a dangerous command on your clipboard and ActionGuard could not remove it. Do not paste it into Run, PowerShell or Terminal. Copy something else to replace it.',
+    'Something just put a dangerous command on your clipboard and SafetyCatch could not remove it. Do not paste it into Run, PowerShell or Terminal. Copy something else to replace it.',
   'clip.why': 'Why: {reason}',
   'clip.why.generic': 'Why: it looks like a "paste this to fix or verify" trick that installs malware.',
-  'clip.why.self': 'Why: the command would switch off or weaken ActionGuard.',
+  'clip.why.self': 'Why: the command would switch off or weaken SafetyCatch.',
   'clip.long.happened': 'What happened: a web page, email or chat message put a command on your clipboard and probably asked you to paste it somewhere.',
   'clip.long.risk': 'Why it is risky: pasted into Run, PowerShell or Terminal, the command can run programs on your computer, for example malware that steals your passwords.',
   'clip.long.do': 'What to do: close the page or message that asked for this. Real websites never ask you to paste commands to prove you are human or to fix a problem.',
   'clip.long.ran': 'If you already pasted and ran it: disconnect from the internet, run a virus scan, and change your passwords from another device.',
-  'clip.long.restore': 'If you copied this text yourself on purpose, you can get it back for {minutes} minutes: open a terminal and type "ag-desktop restore".',
-  'clip.neutral': 'WARNING from ActionGuard. A dangerous command was removed from your clipboard. Do not paste commands that a web page, email or chat message gave you.',
+  'clip.long.restore': 'If you copied this text yourself on purpose, you can get it back for {minutes} minutes: open a terminal and type "safetycatch-desktop restore".',
+  'clip.neutral': 'WARNING from SafetyCatch. A dangerous command was removed from your clipboard. Do not paste commands that a web page, email or chat message gave you.',
 
   // ---- browser alerts ---------------------------------------------------
   'browser.title': 'Warning: {browser} was started in remote-control mode',
@@ -42,7 +42,7 @@ export const EN = {
   'browser.long.parent': 'Started by a program named "{parent}". A name can be faked, so do not trust it on its own.',
   'browser.long.parent.unknown': 'Started by: a program that is no longer running.',
   'browser.long.do': 'If this was not you: close the browser, run a full virus scan, then sign out of your important accounts everywhere (email, bank, social media) and change those passwords from another device. Signing out everywhere makes stolen sign-in cookies useless.',
-  'browser.long.dev': 'If you are a developer and started it yourself, you can ignore this. To stop these alerts, type "ag-desktop config set browserWatch off".',
+  'browser.long.dev': 'If you are a developer and started it yourself, you can ignore this. To stop these alerts, type "safetycatch-desktop config set browserWatch off".',
   'browser.long.limit': 'This alert is a tripwire. It cannot tell you whether anything was actually copied.',
 
   'alert.close': 'OK, I understand',
@@ -52,7 +52,7 @@ export const EN = {
   'svc.stop.hint': 'Press Ctrl+C to stop.',
   'svc.stopping': 'Stopping...',
   'svc.stopped': 'Stopped. Nothing is watching the clipboard now.',
-  'svc.already': 'ActionGuard Desktop is already running (process {pid}). Stop it first with "ag-desktop stop".',
+  'svc.already': 'SafetyCatch Desktop is already running (process {pid}). Stop it first with "safetycatch-desktop stop".',
   'svc.clip.blocked': 'BLOCKED a dangerous command on the clipboard ({level}). The clipboard now holds a warning instead. Rules: {rules}',
   'svc.clip.warned': 'WARNING: a dangerous command is on the clipboard ({level}). It was left there because the mode is "warn". Rules: {rules}',
   'svc.clip.failed': 'WARNING: a dangerous command is on the clipboard ({level}) and it could not be removed. Rules: {rules}',
@@ -64,10 +64,10 @@ export const EN = {
   'svc.browser.note': 'Browser note ({level}): {browser} was started in remote-control mode by {parent}. Rules: {rules}',
   'svc.helper.down': 'The Windows helper stopped. Restarting in {seconds} s (restart number {count}). The guard is paused until then.',
   'svc.helper.up': 'The Windows helper is running.',
-  'svc.helper.tampered': 'The helper script on disk does not match the one this program was built with, so it was not started. Reinstall ActionGuard Desktop. The guard is NOT running.',
+  'svc.helper.tampered': 'The helper script on disk does not match the one this program was built with, so it was not started. Reinstall SafetyCatch Desktop. The guard is NOT running.',
   'svc.helper.restricted': 'Windows runs PowerShell scripts in a restricted mode on this computer, so the helper cannot work. The guard is NOT running.',
   'svc.config.reloaded': 'Settings changed. Clipboard guard: {mode}. Browser watch: {browsers}.',
-  'svc.notify.window': 'Windows notifications are turned off for ActionGuard, so alerts open in a window instead.',
+  'svc.notify.window': 'Windows notifications are turned off for SafetyCatch, so alerts open in a window instead.',
 
   // ---- words ------------------------------------------------------------
   'word.on': 'on',
@@ -80,9 +80,9 @@ export const EN = {
   'mode.off': 'off',
 
   // ---- status command ---------------------------------------------------
-  'status.running': 'ActionGuard Desktop is running (process {pid}, started {since}).',
-  'status.notrunning': 'ActionGuard Desktop is not running. Start it with "ag-desktop start".',
-  'status.stale': 'ActionGuard Desktop is not running (it stopped without saying goodbye; last sign of life {since}).',
+  'status.running': 'SafetyCatch Desktop is running (process {pid}, started {since}).',
+  'status.notrunning': 'SafetyCatch Desktop is not running. Start it with "safetycatch-desktop start".',
+  'status.stale': 'SafetyCatch Desktop is not running (it stopped without saying goodbye; last sign of life {since}).',
   'status.mode': 'Clipboard guard: {mode}',
   'status.browsers': 'Browser watch: {browsers}',
   'status.helper': 'Windows helper: {state} (restarts: {restarts})',
@@ -90,9 +90,9 @@ export const EN = {
   'status.clip.busy': 'Clipboard: cannot be read right now (another program is holding it open). Copied commands are NOT being checked.',
   'status.lastalert': 'Last alert: {when}',
   'status.noalert': 'Last alert: none',
-  'status.blocked': 'A blocked text can be restored until {until} ("ag-desktop restore").',
+  'status.blocked': 'A blocked text can be restored until {until} ("safetycatch-desktop restore").',
   'status.startup.yes': 'Starts when you sign in: yes',
-  'status.startup.no': 'Starts when you sign in: no ("ag-desktop install-startup" turns this on)',
+  'status.startup.no': 'Starts when you sign in: no ("safetycatch-desktop install-startup" turns this on)',
   'status.datadir': 'Settings and logs: {dir}',
   'status.unsupported': 'This version only guards Windows. On this system the commands "status", "log" and "config" work, but nothing is watched.',
 
@@ -135,44 +135,44 @@ export const EN = {
 
   // ---- restore ----------------------------------------------------------
   'restore.none': 'There is no blocked text to restore (it is only kept in memory for a few minutes, and only while the guard is running).',
-  'restore.warn': 'ActionGuard removed this text from your clipboard because it looked like an attack ({level}).',
+  'restore.warn': 'SafetyCatch removed this text from your clipboard because it looked like an attack ({level}).',
   'restore.rules': 'Reasons: {rules}',
   'restore.advice': 'Only restore it if you wrote or copied it yourself and you understand what it does. If a web page, email, video or chat told you to do this, stop: that is the attack.',
   'restore.done': 'The text is back on your clipboard. It will not be removed again unless you copy it anew.',
   'restore.failed': 'The text could not be restored ({reason}).',
-  'restore.timeout': 'The running guard did not answer. Check "ag-desktop status".',
+  'restore.timeout': 'The running guard did not answer. Check "safetycatch-desktop status".',
 
   // ---- stop -------------------------------------------------------------
-  'stop.done': 'ActionGuard Desktop has stopped.',
-  'stop.notrunning': 'ActionGuard Desktop is not running.',
-  'stop.timeout': 'The running guard did not answer in time. If it is stuck, end the "node" process named in "ag-desktop status" from Task Manager.',
+  'stop.done': 'SafetyCatch Desktop has stopped.',
+  'stop.notrunning': 'SafetyCatch Desktop is not running.',
+  'stop.timeout': 'The running guard did not answer in time. If it is stuck, end the "node" process named in "safetycatch-desktop status" from Task Manager.',
 
   // ---- startup ----------------------------------------------------------
-  'startup.installed': 'Done. ActionGuard Desktop will start when you sign in to Windows. Shortcut: {path}',
-  'startup.installed.note': 'It starts hidden. Check on it with "ag-desktop status" and stop it with "ag-desktop stop". To start it right now, run "ag-desktop start".',
+  'startup.installed': 'Done. SafetyCatch Desktop will start when you sign in to Windows. Shortcut: {path}',
+  'startup.installed.note': 'It starts hidden. Check on it with "safetycatch-desktop status" and stop it with "safetycatch-desktop stop". To start it right now, run "safetycatch-desktop start".',
   'startup.installed.visible': 'It starts in a minimised window. Closing that window stops the guard.',
-  'startup.removed': 'Done. ActionGuard Desktop will no longer start when you sign in.',
+  'startup.removed': 'Done. SafetyCatch Desktop will no longer start when you sign in.',
   'startup.absent': 'There was no startup shortcut to remove.',
   'startup.failed': 'The startup shortcut could not be changed ({reason}).',
   'startup.source': 'Note: you are running from the source folder. Build first ("npm run build") so the shortcut points at the built program.',
 
   // ---- cleanup ----------------------------------------------------------
-  'cleanup.done': 'Removed the startup shortcut (if any) and the notification entry ActionGuard added to Windows.',
+  'cleanup.done': 'Removed the startup shortcut (if any) and the notification entry SafetyCatch added to Windows.',
   'cleanup.data': 'Deleted settings and logs in {dir}',
   'cleanup.keepdata': 'Settings and logs were kept in {dir}. Add --data to delete them too.',
-  'cleanup.running': 'Stop the running guard first ("ag-desktop stop").',
+  'cleanup.running': 'Stop the running guard first ("safetycatch-desktop stop").',
 
   // ---- errors and help --------------------------------------------------
-  'err.unsupported': 'ActionGuard Desktop guards Windows only for now. macOS and Linux are on the roadmap.',
+  'err.unsupported': 'SafetyCatch Desktop guards Windows only for now. macOS and Linux are on the roadmap.',
   'err.helper': 'The Windows helper could not be started ({reason}).',
-  'err.usage': 'Unknown command or option. Run "ag-desktop --help".',
-  'err.internal': 'Something went wrong inside ActionGuard Desktop ({reason}). Nothing was checked.',
+  'err.usage': 'Unknown command or option. Run "safetycatch-desktop --help".',
+  'err.internal': 'Something went wrong inside SafetyCatch Desktop ({reason}). Nothing was checked.',
 
   'help.text': [
-    'ActionGuard Desktop - guards the clipboard against paste-and-run attacks and',
+    'SafetyCatch Desktop - guards the clipboard against paste-and-run attacks and',
     'watches for browsers started in remote-control mode.',
     '',
-    'Usage: ag-desktop <command>',
+    'Usage: safetycatch-desktop <command>',
     '',
     '  start               Run the guard in this window (Ctrl+C stops it)',
     '  stop                Ask a running guard to stop',
@@ -186,7 +186,7 @@ export const EN = {
     '  restore             Put the last blocked text back on the clipboard (asks first)',
     '  install-startup     Start the guard automatically when you sign in [--visible]',
     '  uninstall-startup   Stop starting it automatically',
-    '  cleanup [--data]    Remove what ActionGuard added to Windows',
+    '  cleanup [--data]    Remove what SafetyCatch added to Windows',
     '',
     'Options: --json (status, log, check-clipboard, config get)  --lang <code>',
     '         --help  --version',

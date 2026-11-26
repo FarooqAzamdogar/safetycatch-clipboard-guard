@@ -1,21 +1,21 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Names used by the product. "ActionGuard" is a working name: keep it here so
+ * Names used by the product. "SafetyCatch" is a working name: keep it here so
  * that a rename is a search-and-replace (CONVENTIONS.md).
  */
 export const PRODUCT = {
-  name: 'ActionGuard Desktop',
-  shortName: 'ActionGuard',
-  cli: 'ag-desktop',
+  name: 'SafetyCatch Desktop',
+  shortName: 'SafetyCatch',
+  cli: 'safetycatch-desktop',
   version: '0.1.0',
   /** Application identity Windows shows notifications under (per-user registry key). */
-  appId: 'ActionGuard.Desktop',
+  appId: 'SafetyCatch.Desktop',
   /** File name (without .lnk) of the optional Startup-folder shortcut. */
-  startupName: 'ActionGuard Desktop',
+  startupName: 'SafetyCatch Desktop',
   /** Environment variable that moves the data folder (used by tests and the smoke run). */
-  homeEnv: 'ACTIONGUARD_DESKTOP_HOME',
+  homeEnv: 'SAFETYCATCH_DESKTOP_HOME',
 } as const;
 
 /** Version of the line protocol spoken with the platform helper. */

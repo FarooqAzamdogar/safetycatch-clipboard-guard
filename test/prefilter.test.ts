@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { analyzeCommand } from 'actionguard-engine';
+import { analyzeCommand } from 'safetycatch-engine';
 
 import { assessClipboardText } from '../src/core/clipboard-guard.ts';
 import { looksLikeCommand, plainView } from '../src/core/prefilter.ts';
@@ -148,7 +148,7 @@ test('pre-filter never drops what the engine rates high or critical (own samples
 // The engine keeps a positive example for every rule and a labelled corpus.
 // When the engine's sources sit next to this project (they do in the suite
 // and in CI), check the pre-filter against all of them.
-const engineTests = fileURLToPath(new URL('../../actionguard-engine/test/', import.meta.url));
+const engineTests = fileURLToPath(new URL('../../safetycatch-engine/test/', import.meta.url));
 
 test('pre-filter never drops what the engine rates high or critical (engine rule cases and corpus)', { skip: !existsSync(`${engineTests}rule-cases.ts`) }, async () => {
   const inputs: string[] = [];

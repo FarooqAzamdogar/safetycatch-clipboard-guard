@@ -1,12 +1,12 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Build the distributable program:
-//   dist/ag-desktop.mjs             a small launcher (src/launcher.ts) that turns
+//   dist/safetycatch-desktop.mjs             a small launcher (src/launcher.ts) that turns
 //                                   on Node's compile cache, then loads...
-//   dist/ag-desktop-bin-<hash>.mjs  ...the program itself (the engine is bundled in)
-//   dist/helper/ag-helper.ps1       the Windows helper, copied byte for byte
-//   dist/helper/ag-launch.ps1       the sign-in launcher, copied byte for byte
+//   dist/safetycatch-desktop-bin-<hash>.mjs  ...the program itself (the engine is bundled in)
+//   dist/helper/safetycatch-helper.ps1       the Windows helper, copied byte for byte
+//   dist/helper/safetycatch-launch.ps1       the sign-in launcher, copied byte for byte
 // The build fails when a helper script does not match the hash compiled into
 // the program, so a release can never ship a helper it would refuse to start.
 
@@ -33,14 +33,14 @@ await build({
   outExtension: { '.js': '.mjs' },
   // The program goes into its own file next to the launcher, so it is compiled after the cache is on.
   splitting: true,
-  chunkNames: 'ag-desktop-[name]-[hash]',
+  chunkNames: 'safetycatch-desktop-[name]-[hash]',
   bundle: true,
   platform: 'node',
   format: 'esm',
   target: 'node22',
   sourcemap: false,
   legalComments: 'none',
-  banner: { js: '#!/usr/bin/env node\n// actionguard-desktop. Copyright 2026 The ActionGuard Authors. Apache-2.0.\n// Bundles actionguard-engine (Apache-2.0, rules CC-BY-4.0) and tldts (MIT) with Public Suffix List data (MPL-2.0). See NOTICE.' },
+  banner: { js: '#!/usr/bin/env node\n// safetycatch-clipboard-guard. Copyright 2026 The SafetyCatch Authors. Apache-2.0.\n// Bundles safetycatch-engine (Apache-2.0, rules CC-BY-4.0) and tldts (MIT) with Public Suffix List data (MPL-2.0). See NOTICE.' },
   logLevel: 'info',
 });
 

@@ -1,7 +1,7 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Entry point of `ag-desktop`: connects the command line (cli.ts) to the real
+// Entry point of `safetycatch-desktop`: connects the command line (cli.ts) to the real
 // terminal, clock and platform.
 
 import { randomInt } from 'node:crypto';
@@ -11,7 +11,7 @@ import { runCli, type CliIo } from './cli.ts';
 import { cliEntry, helperDir } from './paths.ts';
 import { createPlatformAdapter } from './platform/windows/windows-adapter.ts';
 
-const debug = process.env['ACTIONGUARD_DESKTOP_DEBUG'] === '1';
+const debug = process.env['SAFETYCATCH_DESKTOP_DEBUG'] === '1';
 
 const io: CliIo = {
   out: (line) => void process.stdout.write(`${line}\n`),
@@ -53,7 +53,7 @@ const io: CliIo = {
 
 process.on('uncaughtException', (error) => {
   // The adapter's exit hook takes the helper down with us.
-  process.stderr.write(`ag-desktop: unexpected error (${error instanceof Error ? error.name : 'error'})\n`);
+  process.stderr.write(`safetycatch-desktop: unexpected error (${error instanceof Error ? error.name : 'error'})\n`);
   process.exit(70);
 });
 

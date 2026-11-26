@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Integration smoke run on a real Windows desktop.
@@ -26,14 +26,14 @@
 //
 // It refuses to run unless started with the long flag below, so that it can
 // never run by accident (for example from `npm test`). Notifications appear
-// under the name "ActionGuard (smoke test)".
+// under the name "SafetyCatch (smoke test)".
 
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { analyzeCommand } from 'actionguard-engine';
+import { analyzeCommand } from 'safetycatch-engine';
 
 import { neutralText } from '../src/i18n/index.ts';
 import type { AdapterHandlers, ClipboardEvent, NotifyRequest, NotifyResult, PlatformAdapter, SetClipboardOptions, SetClipboardResult } from '../src/platform/adapter.ts';
@@ -45,8 +45,8 @@ import { Store } from '../src/store.ts';
 
 const FLAG = '--yes-change-my-clipboard-briefly';
 const DISCARD = '--discard-clipboard';
-const APP_ID = 'ActionGuard.Desktop.SmokeTest';
-const APP_NAME = 'ActionGuard (smoke test)';
+const APP_ID = 'SafetyCatch.Desktop.SmokeTest';
+const APP_NAME = 'SafetyCatch (smoke test)';
 
 const say = (line: string): void => void process.stdout.write(`${line}\n`);
 
@@ -94,7 +94,7 @@ function check(name: string, ok: boolean, note = ''): boolean {
 // free of anything a virus scanner would call an attack string.
 const join = (...parts: string[]): string => parts.join('');
 const nonce = randomBytes(4).toString('hex');
-const MARKER = `ActionGuard smoke marker ${nonce}`;
+const MARKER = `SafetyCatch smoke marker ${nonce}`;
 const LURE = join('I am not a ro', 'bot - reCAP', 'TCHA Verification ID: ', String(100000 + (Number.parseInt(nonce, 16) % 899999)));
 /** Harmless by construction: prints "ok". The engine rates it high (0.1.0) or critical (0.1.1) because of the fake-verification wording next to a command. */
 const HARMLESS_COMMAND = join('cmd /c echo ok', ' # ', LURE);
@@ -143,7 +143,7 @@ class Observed implements PlatformAdapter {
   stop = () => this.inner.stop();
 }
 
-const scratch = mkdtempSync(path.join(tmpdir(), 'ag-desktop-smoke-'));
+const scratch = mkdtempSync(path.join(tmpdir(), 'safetycatch-desktop-smoke-'));
 const store = new Store(path.join(scratch, 'data'));
 const guardAdapter = new WindowsAdapter({ appId: APP_ID, appName: APP_NAME });
 const observed = new Observed(guardAdapter);
@@ -355,7 +355,7 @@ async function cleanup(): Promise<void> {
     else await other.clearNotifications().catch(() => undefined);
     if (!identityExisted) check('the test notification identity was removed from Windows', !(await other.notificationIdentityRegistered()));
   } catch {
-    say('  NOTE  could not remove the test notifications; "ag-desktop cleanup" does not cover the smoke identity, see docs/MANUAL_TEST.md');
+    say('  NOTE  could not remove the test notifications; "safetycatch-desktop cleanup" does not cover the smoke identity, see docs/MANUAL_TEST.md');
   }
   // 4. Stop the helpers and make sure none is left.
   await other.stop().catch(() => undefined);

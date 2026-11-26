@@ -23,7 +23,7 @@ This program reads the clipboard, so we treat the following as security issues, 
 - Regular expressions that can be made to run for seconds (ReDoS) with crafted clipboard text or command lines.
 - Any network request (there must be none).
 
-Detection gaps (a paste-and-run command that is not flagged, a browser launch that is rated too low) are welcome as ordinary issues unless they include a working exploit; for clipboard commands they usually belong to `actionguard-engine`.
+Detection gaps (a paste-and-run command that is not flagged, a browser launch that is rated too low) are welcome as ordinary issues unless they include a working exploit; for clipboard commands they usually belong to `safetycatch-engine`.
 
 ## Supported versions
 

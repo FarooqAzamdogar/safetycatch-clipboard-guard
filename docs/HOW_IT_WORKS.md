@@ -1,4 +1,4 @@
-# How ActionGuard Desktop works
+# How SafetyCatch Desktop works
 
 This document explains the design to someone who wants to check it, change it or port it. For what the program protects against and where it stops, read the [README](../README.md) and the [threat model](../THREAT_MODEL.md) first.
 
@@ -7,7 +7,7 @@ This document explains the design to someone who wants to check it, change it or
 ```
 ┌────────────────────────── Node.js service (TypeScript) ──────────────────────────┐
 │  cli.ts ── service.ts ──┬── core/clipboard-guard.ts ── core/prefilter.ts          │
-│                         │        └── actionguard-engine: analyzeCommand, localize │
+│                         │        └── safetycatch-engine: analyzeCommand, localize │
 │                         ├── core/browser-watcher.ts ── core/launch-score.ts       │
 │                         ├── store.ts   settings, alert log, status, requests      │
 │                         └── platform/adapter.ts  (interface)                      │
@@ -18,7 +18,7 @@ This document explains the design to someone who wants to check it, change it or
 └───────────────────────────────────────────┬──────────────────────────────────────┘
                  stdin: requests (JSON lines) │ stdout: replies and events (JSON lines)
 ┌───────────────────────────────────────────▼──────────────────────────────────────┐
-│  helper/ag-helper.ps1   Windows PowerShell 5.1, single-threaded apartment         │
+│  helper/safetycatch-helper.ps1   Windows PowerShell 5.1, single-threaded apartment         │
 │  clipboard (System.Windows.Forms) · processes (.NET + WMI) · notifications        │
 │  (Windows Runtime toast, or an on-top window) · Startup shortcut (WScript.Shell)  │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -30,7 +30,7 @@ This document explains the design to someone who wants to check it, change it or
 
 ## The helper
 
-`helper/ag-helper.ps1` has no parameters. It prints a `hello` line, then loops:
+`helper/safetycatch-helper.ps1` has no parameters. It prints a `hello` line, then loops:
 
 1. wait (in the kernel, not spinning) for a request line on standard input or for the next timer, whichever comes first;
 2. answer the request if there is one;
@@ -64,7 +64,7 @@ The helper does not judge anything. It sends every new browser process to the se
 
 ### Notifications
 
-A Windows toast needs an application identity. For a program without an installer that is one per-user registry key (`HKCU\Software\Classes\AppUserModelId\ActionGuard.Desktop`) holding the display name; the helper creates it at the first alert. The toast is built with the XML document API, text added as text nodes, so nothing in a message can be read as markup. It uses the "urgent" scenario where Windows supports it and falls back to an ordinary toast.
+A Windows toast needs an application identity. For a program without an installer that is one per-user registry key (`HKCU\Software\Classes\AppUserModelId\SafetyCatch.Desktop`) holding the display name; the helper creates it at the first alert. The toast is built with the XML document API, text added as text nodes, so nothing in a message can be read as markup. It uses the "urgent" scenario where Windows supports it and falls back to an ordinary toast.
 
 If Windows reports that notifications are disabled for the app or the account, or the toast call fails, the helper opens a small window that stays on top instead (also available on request with `notify window` or `both`). The window has a heading, the explanation in a read-only text box (so a screen reader can read it and the keyboard focus lands there), and one button. The button is not a default button: Enter and Space pressed by reflex do not dismiss the warning; Esc, Tab-then-Enter or a click do.
 
@@ -100,7 +100,7 @@ stopped ──start──▶ starting ──hello ok──▶ running ──exit
 any state ──stop──▶ stopping ──(quit, close input, kill after 3 s)──▶ stopped
 ```
 
-- Before **every** start the SHA-256 of `ag-helper.ps1` is compared with the value compiled into the program. A mismatch means "blocked": nothing is started.
+- Before **every** start the SHA-256 of `safetycatch-helper.ps1` is compared with the value compiled into the program. A mismatch means "blocked": nothing is started.
 - No `hello` within 30 s, or no answer to a ping (every 15 s, 10 s allowed): the helper is killed and restarted.
 - Waiting requests are failed the moment the helper exits, so nothing hangs.
 - The process, the timers and the clock are injected; the whole state machine is tested with a pretend process and pretend time, and again on Windows with the real one.
@@ -114,7 +114,7 @@ For every clipboard event, in order:
 3. No text: stop.
 4. **Pre-filter** (`prefilter.ts`): is there any sign of a command? Program and shell words (after removing carets, backticks, empty quotes, invisible and full-width characters), network-share paths and program-launching link types, obfuscation markers, script file names, fake-verification wording, shell operators, option-like words, long encoded blocks, padding. A single unbroken token (a password, a name, a plain link) and ordinary sentences are **dropped here** and never analysed. The test suite runs every positive example of every engine command rule and the engine's corpus through the pre-filter and fails if one rated high or critical is dropped.
 5. **Analysis**: long runs of blanks and empty lines are shortened (padding must not push a command out of the analysed part), the text is cut into overlapping pieces of at most 100,000 characters, each goes to the engine's `analyzeCommand`, and the most serious result counts. Three corrections on top of the engine:
-   - a pasted `ag-desktop` command that would stop or weaken the guard counts as high (`desktop.self-protect`);
+   - a pasted `safetycatch-desktop` command that would stop or weaken the guard counts as high (`desktop.self-protect`);
    - if the only serious findings are about links (`url.*`), the text is a risky link, not a command: not acted on;
    - if the only command finding is fake-verification wording and nothing else in the text is command-like, it is a sentence: not acted on.
 6. Below high: done ("could not check" is reported if the engine said its analysis was incomplete; never "safe").
@@ -170,7 +170,7 @@ The real profile is high even with a trusted launcher on purpose. A launcher's n
 
 ## Files and the command line
 
-`store.ts` owns `%APPDATA%\ActionGuard\desktop\`. Writes are atomic (temporary file, then rename); logs are capped and roll over once; every file is parsed as untrusted input.
+`store.ts` owns `%APPDATA%\SafetyCatch\desktop\`. Writes are atomic (temporary file, then rename); logs are capped and roll over once; every file is parsed as untrusted input.
 
 The command line never talks to the helper of a running guard. `status` and `log` read files. `config set` writes the settings file, which the running guard notices within five seconds. `stop` and `restore` leave a small request file that the guard picks up within a second and answers with another file; requests older than 30 seconds are thrown away.
 

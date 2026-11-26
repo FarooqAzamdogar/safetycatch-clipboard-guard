@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
@@ -70,18 +70,18 @@ test('changes that lower protection are recognised (they need a typed confirmati
 // ---------------------------------------------------------------- data folder
 
 test('the data folder is per user and needs no administrator rights', () => {
-  assert.equal(dataDir({ APPDATA: 'C:\\Users\\Sam\\AppData\\Roaming' }, 'win32'), 'C:\\Users\\Sam\\AppData\\Roaming\\ActionGuard\\desktop');
-  assert.equal(dataDir({ USERPROFILE: 'C:\\Users\\Sam' }, 'win32'), 'C:\\Users\\Sam\\AppData\\Roaming\\ActionGuard\\desktop');
-  assert.equal(dataDir({ HOME: '/Users/sam' }, 'darwin'), '/Users/sam/Library/Application Support/ActionGuard/desktop');
-  assert.equal(dataDir({ HOME: '/home/sam' }, 'linux'), '/home/sam/.config/actionguard/desktop');
-  assert.equal(dataDir({ HOME: '/home/sam', XDG_CONFIG_HOME: '/cfg' }, 'linux'), '/cfg/actionguard/desktop');
+  assert.equal(dataDir({ APPDATA: 'C:\\Users\\Sam\\AppData\\Roaming' }, 'win32'), 'C:\\Users\\Sam\\AppData\\Roaming\\SafetyCatch\\desktop');
+  assert.equal(dataDir({ USERPROFILE: 'C:\\Users\\Sam' }, 'win32'), 'C:\\Users\\Sam\\AppData\\Roaming\\SafetyCatch\\desktop');
+  assert.equal(dataDir({ HOME: '/Users/sam' }, 'darwin'), '/Users/sam/Library/Application Support/SafetyCatch/desktop');
+  assert.equal(dataDir({ HOME: '/home/sam' }, 'linux'), '/home/sam/.config/safetycatch/desktop');
+  assert.equal(dataDir({ HOME: '/home/sam', XDG_CONFIG_HOME: '/cfg' }, 'linux'), '/cfg/safetycatch/desktop');
   assert.throws(() => dataDir({}, 'win32'));
 });
 
 test('the override variable moves the data folder only when it is an absolute path', () => {
   const abs = path.resolve('some', 'dir');
-  assert.equal(dataDir({ ACTIONGUARD_DESKTOP_HOME: abs, APPDATA: 'C:\\x' }, 'win32'), abs);
-  assert.equal(dataDir({ ACTIONGUARD_DESKTOP_HOME: 'relative\\dir', APPDATA: 'C:\\x' }, 'win32'), 'C:\\x\\ActionGuard\\desktop');
+  assert.equal(dataDir({ SAFETYCATCH_DESKTOP_HOME: abs, APPDATA: 'C:\\x' }, 'win32'), abs);
+  assert.equal(dataDir({ SAFETYCATCH_DESKTOP_HOME: 'relative\\dir', APPDATA: 'C:\\x' }, 'win32'), 'C:\\x\\SafetyCatch\\desktop');
 });
 
 // ---------------------------------------------------------------- store
@@ -91,7 +91,7 @@ const record = (over: Partial<AlertRecord> = {}): AlertRecord => ({ t: '2026-11-
 function withStore(run: (store: Store, dir: string) => void): void {
   const { dir, remove } = tempDir();
   try {
-    const store = new Store(path.join(dir, 'ActionGuard', 'desktop'));
+    const store = new Store(path.join(dir, 'SafetyCatch', 'desktop'));
     store.ensure();
     run(store, store.dir);
   } finally {

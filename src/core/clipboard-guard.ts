@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The clipboard paste-and-run guard. Pure decision logic: everything it needs
@@ -14,7 +14,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 
-import { levelRank, type RiskLevel, type Verdict } from 'actionguard-engine';
+import { levelRank, type RiskLevel, type Verdict } from 'safetycatch-engine';
 
 import type { Config } from '../config.ts';
 import { neutralText } from '../i18n/index.ts';

@@ -1,14 +1,14 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
-// The `ag-desktop` command line. Everything it needs from the outside (the
+// The `safetycatch-desktop` command line. Everything it needs from the outside (the
 // terminal, the clock, the platform adapter) is passed in, so the commands
 // are tested without a terminal and without Windows.
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { analyzeCommand, levelLabel, localize, type Verdict } from 'actionguard-engine';
+import { analyzeCommand, levelLabel, localize, type Verdict } from 'safetycatch-engine';
 
 import { allowedValues, CONFIG_KEYS, displayValue, findKey, setConfigValue, weakens, type Config } from './config.ts';
 import { assessClipboardText } from './core/clipboard-guard.ts';
@@ -198,7 +198,7 @@ class Session {
 
   startupShortcutPresent(): boolean {
     if (this.io.platform !== 'win32') return false;
-    const override = this.io.env['ACTIONGUARD_DESKTOP_STARTUP_DIR'];
+    const override = this.io.env['SAFETYCATCH_DESKTOP_STARTUP_DIR'];
     const appData = this.io.env['APPDATA'];
     const dir = override ?? (appData ? path.win32.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup') : undefined);
     return dir !== undefined && existsSync(path.join(dir, `${PRODUCT.startupName}.lnk`));
@@ -206,7 +206,7 @@ class Session {
 
   /** Folder for the sign-in shortcut when a test redirects it; undefined means the real Startup folder. */
   startupOverride(): string | undefined {
-    const override = this.io.env['ACTIONGUARD_DESKTOP_STARTUP_DIR'];
+    const override = this.io.env['SAFETYCATCH_DESKTOP_STARTUP_DIR'];
     return override && path.isAbsolute(override) ? override : undefined;
   }
 }
@@ -434,10 +434,10 @@ async function cmdInstallStartup(s: Session, p: Parsed): Promise<number> {
     s.complain('err.unsupported');
     return EXIT.unavailable;
   }
-  const launcher = path.win32.join(io.helperDirectory, 'ag-launch.ps1');
+  const launcher = path.win32.join(io.helperDirectory, 'safetycatch-launch.ps1');
   let spec: StartupSpec;
   try {
-    if (!p.visible) await verifyHelperFile(io.helperDirectory, 'ag-launch.ps1');
+    if (!p.visible) await verifyHelperFile(io.helperDirectory, 'safetycatch-launch.ps1');
     spec = startupSpec({ nodePath: io.execPath, cliPath: io.cliPath, launcherPath: launcher, powershellPath: powershellPath(io.env), visible: p.visible });
   } catch (error) {
     if (error instanceof AdapterError) s.complain('svc.helper.tampered');

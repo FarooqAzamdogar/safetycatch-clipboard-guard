@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Files in the per-user data folder: settings, the alert log, a small
@@ -14,7 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { isRiskLevel, type RiskLevel } from 'actionguard-engine';
+import { isRiskLevel, type RiskLevel } from 'safetycatch-engine';
 
 import { MAX_CONFIG_BYTES, parseConfigText, serializeConfig, type Config, type ParsedConfig } from './config.ts';
 import { cleanRuleIds, formatLogLine, parseRecent, type AlertRecord } from './core/alert-log.ts';

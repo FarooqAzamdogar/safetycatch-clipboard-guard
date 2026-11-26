@@ -1,14 +1,14 @@
-# ActionGuard Desktop
+# SafetyCatch Desktop
 
 A small background guard for your Windows PC. It protects against two tricks that install password-stealing malware or copy your sign-ins:
 
-1. **Paste-and-run attacks ("ClickFix", "FileFix").** A web page, email or chat secretly puts a command on your clipboard and tells you to "press Win+R, then Ctrl+V, then Enter" to "prove you are human" or "fix a problem". ActionGuard Desktop sees the command arrive on the clipboard, **replaces it with a harmless one-line warning**, and tells you in plain words not to paste it.
-2. **Browser cookie-theft launches.** Malware can restart your browser in a hidden remote-control mode and copy the cookies that keep you signed in. ActionGuard Desktop notices such a launch and warns you: *"Your browser was started in a remote-control mode that malware uses to copy your logins."*
+1. **Paste-and-run attacks ("ClickFix", "FileFix").** A web page, email or chat secretly puts a command on your clipboard and tells you to "press Win+R, then Ctrl+V, then Enter" to "prove you are human" or "fix a problem". SafetyCatch Desktop sees the command arrive on the clipboard, **replaces it with a harmless one-line warning**, and tells you in plain words not to paste it.
+2. **Browser cookie-theft launches.** Malware can restart your browser in a hidden remote-control mode and copy the cookies that keep you signed in. SafetyCatch Desktop notices such a launch and warns you: *"Your browser was started in a remote-control mode that malware uses to copy your logins."*
 
 Everything happens on your computer. Nothing is uploaded. There is no account and no telemetry.
 
 - **Who it is for:** ordinary Windows users, and the people who look after their computers.
-- **Status:** 0.1.0, first version. Windows 10 and 11. Part of the [ActionGuard](../README.md) suite; detection of dangerous commands comes from [actionguard-engine](../actionguard-engine/).
+- **Status:** 0.1.0, first version. Windows 10 and 11. Part of the [SafetyCatch](../README.md) suite; detection of dangerous commands comes from [safetycatch-engine](../safetycatch-engine/).
 - **What it is not:** an antivirus. It guards two specific moments. Keep Microsoft Defender (or your antivirus) on.
 
 ## Install and run
@@ -16,40 +16,40 @@ Everything happens on your computer. Nothing is uploaded. There is no account an
 You need [Node.js](https://nodejs.org/) 22.18 or newer. Windows PowerShell 5.1 is already part of Windows. No administrator rights are needed and no program is built or installed on your machine. (The helper only has Windows PowerShell compile, in memory, a one-line declaration of the Windows function that counts clipboard changes; see [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).)
 
 ```powershell
-# in the ActionGuard folder, once
-cd actionguard-engine;  pnpm install --frozen-lockfile;  pnpm run build;  cd ..
-cd actionguard-desktop; pnpm install --frozen-lockfile;  pnpm run build
+# in the SafetyCatch folder, once
+cd safetycatch-engine;  pnpm install --frozen-lockfile;  pnpm run build;  cd ..
+cd safetycatch-clipboard-guard; pnpm install --frozen-lockfile;  pnpm run build
 
 # run the guard in this window (Ctrl+C stops it)
-node dist\ag-desktop.mjs start
+node dist\safetycatch-desktop.mjs start
 ```
 
-You will see a line such as `ActionGuard Desktop 0.1.0 is running. Clipboard guard: remove dangerous commands and warn. Browser watch: on.` Leave the window open, or let it start by itself when you sign in (next section).
+You will see a line such as `SafetyCatch Desktop 0.1.0 is running. Clipboard guard: remove dangerous commands and warn. Browser watch: on.` Leave the window open, or let it start by itself when you sign in (next section).
 
-The examples below write `ag-desktop` for short; until the package is installed globally that means `node dist\ag-desktop.mjs`.
+The examples below write `safetycatch-desktop` for short; until the package is installed globally that means `node dist\safetycatch-desktop.mjs`.
 
 ### Start it when you sign in
 
 ```powershell
-ag-desktop install-startup      # adds one shortcut to your Startup folder
-ag-desktop uninstall-startup    # removes it again
+safetycatch-desktop install-startup      # adds one shortcut to your Startup folder
+safetycatch-desktop uninstall-startup    # removes it again
 ```
 
-This is the only command that makes the guard start by itself, and it only does so when you run it. It creates a single shortcut, `ActionGuard Desktop.lnk`, in your personal Startup folder (you can see and disable it under Task Manager > Startup apps). The guard then starts hidden at sign-in; a console window may flash for a moment. Check on it with `ag-desktop status`, stop it with `ag-desktop stop`. If you prefer a visible, minimised window that you can simply close, use `ag-desktop install-startup --visible`.
+This is the only command that makes the guard start by itself, and it only does so when you run it. It creates a single shortcut, `SafetyCatch Desktop.lnk`, in your personal Startup folder (you can see and disable it under Task Manager > Startup apps). The guard then starts hidden at sign-in; a console window may flash for a moment. Check on it with `safetycatch-desktop status`, stop it with `safetycatch-desktop stop`. If you prefer a visible, minimised window that you can simply close, use `safetycatch-desktop install-startup --visible`.
 
 ### Commands
 
 | Command | What it does |
 |---|---|
-| `ag-desktop start` | Runs the guard in this window and prints a line for every alert. Ctrl+C stops it. |
-| `ag-desktop stop` | Asks a running guard to stop. Asks you to type a code first (see "Escape hatches"). |
-| `ag-desktop status` | Is it running, since when, how many copies it saw, when the last alert was. `--json` for scripts. |
-| `ag-desktop check-clipboard` | Checks what is on the clipboard right now and explains the result. Changes nothing. Exit code 0 = no warning signs or low, 1 = medium, 2 = high or critical. |
-| `ag-desktop log [-n 20]` | Recent alerts: time, level, rule names. Never any clipboard text. |
-| `ag-desktop config get [name]` / `config set <name> <value>` | Show or change settings (table below). |
-| `ag-desktop restore` | Puts the last removed text back on the clipboard, after a typed confirmation. |
-| `ag-desktop install-startup` / `uninstall-startup` | Start at sign-in, or stop doing so. |
-| `ag-desktop cleanup [--data]` | Removes what the program added to Windows (below); with `--data` also its settings and logs. |
+| `safetycatch-desktop start` | Runs the guard in this window and prints a line for every alert. Ctrl+C stops it. |
+| `safetycatch-desktop stop` | Asks a running guard to stop. Asks you to type a code first (see "Escape hatches"). |
+| `safetycatch-desktop status` | Is it running, since when, how many copies it saw, when the last alert was. `--json` for scripts. |
+| `safetycatch-desktop check-clipboard` | Checks what is on the clipboard right now and explains the result. Changes nothing. Exit code 0 = no warning signs or low, 1 = medium, 2 = high or critical. |
+| `safetycatch-desktop log [-n 20]` | Recent alerts: time, level, rule names. Never any clipboard text. |
+| `safetycatch-desktop config get [name]` / `config set <name> <value>` | Show or change settings (table below). |
+| `safetycatch-desktop restore` | Puts the last removed text back on the clipboard, after a typed confirmation. |
+| `safetycatch-desktop install-startup` / `uninstall-startup` | Start at sign-in, or stop doing so. |
+| `safetycatch-desktop cleanup [--data]` | Removes what the program added to Windows (below); with `--data` also its settings and logs. |
 
 Add `--lang es` (or `fr`, `pt`, `ar`, `hi`, `ur`, `id`) to any command for another language.
 
@@ -65,21 +65,21 @@ Add `--lang es` (or `fr`, `pt`, `ar`, `hi`, `ur`, `id`) to any command for anoth
 | `browserIntervalMs` | 1000 to 60000 | 3000 | How often the list of browser processes is looked at. |
 | `restoreMinutes` | 1 to 60 | 10 | How long a removed text can still be restored. |
 
-**Why "replace" is the default.** The whole attack takes a few seconds: the page copies the command and immediately asks you to paste it. A notification can be missed, covered by a full-screen window, or silenced by Do Not Disturb. A replaced clipboard cannot be missed: whatever you paste is the sentence "WARNING from ActionGuard. A dangerous command was removed from your clipboard...", which does nothing in Run, PowerShell or a terminal. The cost of a false alarm is small and reversible (`ag-desktop restore`). People who copy risky one-liners on purpose every day can switch to `warn`.
+**Why "replace" is the default.** The whole attack takes a few seconds: the page copies the command and immediately asks you to paste it. A notification can be missed, covered by a full-screen window, or silenced by Do Not Disturb. A replaced clipboard cannot be missed: whatever you paste is the sentence "WARNING from SafetyCatch. A dangerous command was removed from your clipboard...", which does nothing in Run, PowerShell or a terminal. The cost of a false alarm is small and reversible (`safetycatch-desktop restore`). People who copy risky one-liners on purpose every day can switch to `warn`.
 
 ## What you see when something happens
 
-- **A dangerous command was copied** (default mode): a Windows notification "Do not paste! Dangerous command found" from *ActionGuard*, and your clipboard now holds the one-line warning. If you paste, you paste the warning.
+- **A dangerous command was copied** (default mode): a Windows notification "Do not paste! Dangerous command found" from *SafetyCatch*, and your clipboard now holds the one-line warning. If you paste, you paste the warning.
 - **A browser was started in remote-control mode**: a notification naming the browser, saying whether it was opened on your real profile, and what to do if it was not you (close the browser, scan for viruses, sign out everywhere, change passwords from another device).
-- If Windows notifications are turned off for ActionGuard, a small window that stays on top is shown instead. Enter and Space do not close it by accident; the button or Esc does.
+- If Windows notifications are turned off for SafetyCatch, a small window that stays on top is shown instead. Enter and Space do not close it by accident; the button or Esc does.
 
 ## Escape hatches (on purpose, with friction)
 
 Sometimes the "dangerous command" is one you copied yourself, for example a developer installing a tool.
 
-- `ag-desktop restore` puts the removed text back. It first explains why the text was removed and asks you to **type a four-digit code that is generated at that moment**. A pasted block of commands cannot know the code, and without a real terminal there is nothing to type into, so a web page cannot talk a script into restoring its own payload.
-- The same typed code is required for `ag-desktop stop`, `config set mode warn`, `config set mode off` and `config set browserWatch off`.
-- A pasted command that would do one of these things (for example a page telling you to paste `ag-desktop config set mode off`) is itself treated as a dangerous command. **Type these commands; do not paste them.**
+- `safetycatch-desktop restore` puts the removed text back. It first explains why the text was removed and asks you to **type a four-digit code that is generated at that moment**. A pasted block of commands cannot know the code, and without a real terminal there is nothing to type into, so a web page cannot talk a script into restoring its own payload.
+- The same typed code is required for `safetycatch-desktop stop`, `config set mode warn`, `config set mode off` and `config set browserWatch off`.
+- A pasted command that would do one of these things (for example a page telling you to paste `safetycatch-desktop config set mode off`) is itself treated as a dangerous command. **Type these commands; do not paste them.**
 
 ## Privacy
 
@@ -99,7 +99,7 @@ The clipboard holds passwords, private messages and bank details. The program is
 - Only when a dangerous command was replaced is its text kept, in memory, for `restoreMinutes`, so that you can restore it. It is forgotten after that time and when the guard stops.
 - Browser command lines and paths are looked at in memory only. The log gets the browser's name, its process number and the file name of the program that started it.
 
-**What is stored on disk** (all under `%APPDATA%\ActionGuard\desktop\`, per user):
+**What is stored on disk** (all under `%APPDATA%\SafetyCatch\desktop\`, per user):
 
 | File | Content |
 |---|---|
@@ -112,10 +112,10 @@ The clipboard holds passwords, private messages and bank details. The program is
 
 | Change | When | How to undo |
 |---|---|---|
-| The folder above | when it first runs | `ag-desktop cleanup --data` |
-| One per-user registry key, `HKCU\Software\Classes\AppUserModelId\ActionGuard.Desktop`, holding the name Windows shows on notifications | at the first alert | `ag-desktop cleanup` |
-| Windows' own entry for ActionGuard under Settings > System > Notifications | after the first notification | `ag-desktop cleanup` asks Windows to drop it; Windows may keep its entry |
-| The Startup shortcut | only when you run `install-startup` | `ag-desktop uninstall-startup` |
+| The folder above | when it first runs | `safetycatch-desktop cleanup --data` |
+| One per-user registry key, `HKCU\Software\Classes\AppUserModelId\SafetyCatch.Desktop`, holding the name Windows shows on notifications | at the first alert | `safetycatch-desktop cleanup` |
+| Windows' own entry for SafetyCatch under Settings > System > Notifications | after the first notification | `safetycatch-desktop cleanup` asks Windows to drop it; Windows may keep its entry |
+| The Startup shortcut | only when you run `install-startup` | `safetycatch-desktop uninstall-startup` |
 
 Nothing needs administrator rights; nothing is installed for other users.
 
@@ -137,7 +137,7 @@ Please read these. A guard that overstates what it does is dangerous.
 - **"I am not a robot" wording alone is not an alert.** The engine rates that wording as high wherever it appears; the desktop guard only acts when there is also something command-like in the text, so that copying a sentence from an article is not a false alarm.
 - **False alarms happen.** A legitimate one-liner that downloads and runs a script looks exactly like an attack unless it comes from a project the engine knows. Use `restore`, or `warn` mode.
 - **Polling.** Looking at the clipboard four times a second very occasionally collides with another program opening the clipboard at the same instant. Well-behaved programs retry.
-- **A clipboard held by another program cannot be read by anyone.** If some program keeps the clipboard open (this happened on the development machine), the guard cannot see what is copied. It does not pretend otherwise: after about ten seconds the guard's window and `ag-desktop status` say "The clipboard cannot be read right now... copied commands are NOT checked", and say so again when it works again.
+- **A clipboard held by another program cannot be read by anyone.** If some program keeps the clipboard open (this happened on the development machine), the guard cannot see what is copied. It does not pretend otherwise: after about ten seconds the guard's window and `safetycatch-desktop status` say "The clipboard cannot be read right now... copied commands are NOT checked", and say so again when it works again.
 - **Rich content is not restored.** `restore` gives the text back as plain text.
 
 **The browser watch is a tripwire, not prevention**
@@ -160,7 +160,7 @@ Please read these. A guard that overstates what it does is dangerous.
 
 ## How it works, briefly
 
-A Node.js service makes every decision. A small PowerShell script (`helper/ag-helper.ps1`) is the only part that touches Windows: it watches the clipboard and the process list, and shows notifications. They talk over the helper's standard input and output, one JSON object per line. The helper contains no compiled code apart from a one-line declaration of the Windows function that counts clipboard changes, is verified by SHA-256 before every start, is restarted with a growing delay if it stops, and exits by itself when the service is gone. See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+A Node.js service makes every decision. A small PowerShell script (`helper/safetycatch-helper.ps1`) is the only part that touches Windows: it watches the clipboard and the process list, and shows notifications. They talk over the helper's standard input and output, one JSON object per line. The helper contains no compiled code apart from a one-line declaration of the Windows function that counts clipboard changes, is verified by SHA-256 before every start, is restarted with a growing delay if it stops, and exits by itself when the service is gone. See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 
 ## Development
 
@@ -177,12 +177,12 @@ The smoke run refuses to start unless called through `pnpm run smoke`, and stops
 
 | Package | Version | License | Why |
 |---|---|---|---|
-| [actionguard-engine](../actionguard-engine/) | 0.1.1 (`link:../actionguard-engine`) | Apache-2.0, rules CC-BY-4.0 | Analyses clipboard text as a possible paste-and-run command and provides the translated rule titles. Pure TypeScript, no network. Bundled into the program file in `dist/` together with its one dependency, `tldts` 7.6.0 (MIT; Public Suffix List data, MPL-2.0). |
+| [safetycatch-engine](../safetycatch-engine/) | 0.1.1 (`link:../safetycatch-engine`) | Apache-2.0, rules CC-BY-4.0 | Analyses clipboard text as a possible paste-and-run command and provides the translated rule titles. Pure TypeScript, no network. Bundled into the program file in `dist/` together with its one dependency, `tldts` 7.6.0 (MIT; Public Suffix List data, MPL-2.0). |
 
 No other runtime dependency and no native add-on. Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. `pnpm audit --prod`: 0 vulnerabilities (2026-11-26). Windows components used at run time: Windows PowerShell 5.1, the .NET Framework and the Windows notification API, all part of Windows.
 
 ## License
 
-Apache-2.0 (see [LICENSE](LICENSE)); third-party notices in [NOTICE](NOTICE). Copyright 2026 The ActionGuard Authors.
+Apache-2.0 (see [LICENSE](LICENSE)); third-party notices in [NOTICE](NOTICE). Copyright 2026 The SafetyCatch Authors.
 
 See also: [THREAT_MODEL.md](THREAT_MODEL.md), [ROADMAP.md](ROADMAP.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md).

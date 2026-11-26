@@ -15,6 +15,6 @@ Everything in this folder is pure: no file, clipboard, process or network access
 
 ## Licence of the rule data
 
-The code is Apache-2.0 like the rest of the project. The rule-like data we author here (the pre-filter word lists and patterns, the browser and profile-folder tables, the launcher classes and the scoring tables in `launch-score.ts`) is additionally available under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/, so that other protective tools can reuse it. Attribution: "ActionGuard Desktop, The ActionGuard Authors".
+The code is Apache-2.0 like the rest of the project. The rule-like data we author here (the pre-filter word lists and patterns, the browser and profile-folder tables, the launcher classes and the scoring tables in `launch-score.ts`) is additionally available under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/, so that other protective tools can reuse it. Attribution: "SafetyCatch Desktop, The SafetyCatch Authors".
 
-Detection of dangerous commands themselves comes from `actionguard-engine`, whose rules are CC BY 4.0 as well.
+Detection of dangerous commands themselves comes from `safetycatch-engine`, whose rules are CC BY 4.0 as well.

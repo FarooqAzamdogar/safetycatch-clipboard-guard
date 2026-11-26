@@ -1,8 +1,8 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // What the optional sign-in shortcut starts. Pure: paths in, shortcut
-// description out. The shortcut is created only by `ag-desktop
+// description out. The shortcut is created only by `safetycatch-desktop
 // install-startup`, never on its own.
 
 import path from 'node:path';
@@ -15,7 +15,7 @@ export interface StartupInput {
   nodePath: string;
   /** Full path of the program file (the bundle). */
   cliPath: string;
-  /** Full path of ag-launch.ps1. */
+  /** Full path of safetycatch-launch.ps1. */
   launcherPath: string;
   /** Full path of powershell.exe. */
   powershellPath: string;

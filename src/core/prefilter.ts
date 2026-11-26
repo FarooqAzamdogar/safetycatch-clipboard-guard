@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Cheap "does this look like a command?" check. Most things people copy are
@@ -59,7 +59,7 @@ const COMMAND_WORDS = [
   // remote-control tools and other things the engine has rules for
   'anydesk', 'teamviewer', 'screenconnect', 'rustdesk', 'ngrok', 'eth_call', 'pastebin',
   // this program: a pasted command that weakens the guard is itself suspicious
-  'ag-desktop',
+  'safetycatch-desktop',
 ];
 
 const COMMAND_WORD_RE = new RegExp(`(?<![a-z0-9])(?:${COMMAND_WORDS.join('|')})(?![a-z0-9])`, 'i');

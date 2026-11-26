@@ -1,7 +1,7 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
-import { resolveLocale } from 'actionguard-engine';
+import { resolveLocale } from 'safetycatch-engine';
 
 import { EN, type MessageKey } from './en.ts';
 import { AR, ES, FR, HI, ID, PT, UR, type PartialCatalog } from './locales.ts';
@@ -101,7 +101,7 @@ export function placeholders(template: string): string[] {
 // stops and commas (Latin, Arabic, Urdu, Devanagari forms), and a hyphen
 // inside a word.
 const INERT_RE = /^[\p{L}\p{M}\p{N} .,،۔।-]+$/u;
-const PROGRAM_LIKE_FIRST_WORD = /^(?:actionguard|ag-desktop|start|cmd|powershell|pwsh|echo|set|call|open|run|at|do|if|for|rem|del|rd|cd|sh|bash|sudo|curl|wget|node|npm|npx|python|py|git|net|reg|sc)$/i;
+const PROGRAM_LIKE_FIRST_WORD = /^(?:safetycatch|safetycatch-desktop|start|cmd|powershell|pwsh|echo|set|call|open|run|at|do|if|for|rem|del|rd|cd|sh|bash|sudo|curl|wget|node|npm|npx|python|py|git|net|reg|sc)$/i;
 
 /**
  * True when text is safe to leave on the clipboard as the replacement for a

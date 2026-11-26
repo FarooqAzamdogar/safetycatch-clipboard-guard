@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The alert log. Privacy by construction: a log record has no field that can
@@ -8,7 +8,7 @@
 // started the browser. `toRecord` rebuilds every record from validated parts,
 // so nothing else can ride along.
 
-import { isRiskLevel, type RiskLevel } from 'actionguard-engine';
+import { isRiskLevel, type RiskLevel } from 'safetycatch-engine';
 
 type AlertKind = 'clipboard' | 'browser';
 

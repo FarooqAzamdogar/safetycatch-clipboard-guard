@@ -7,15 +7,15 @@ Record for each run: Windows version and build, Node version, whether Smart App 
 ## 0. Preparation
 
 ```powershell
-cd actionguard-engine;  pnpm install --frozen-lockfile; pnpm run build; cd ..
-cd actionguard-desktop; pnpm install --frozen-lockfile; pnpm run check
+cd safetycatch-engine;  pnpm install --frozen-lockfile; pnpm run build; cd ..
+cd safetycatch-clipboard-guard; pnpm install --frozen-lockfile; pnpm run check
 ```
 
 Use a separate data folder so that the tests do not mix with a guard you already use:
 
 ```powershell
-$env:ACTIONGUARD_DESKTOP_HOME = "$env:TEMP\ag-manual-test"
-function ag { node dist\ag-desktop.mjs @args }
+$env:SAFETYCATCH_DESKTOP_HOME = "$env:TEMP\ag-manual-test"
+function ag { node dist\safetycatch-desktop.mjs @args }
 ```
 
 Open **two** PowerShell windows with those two lines: window A runs the guard, window B gives commands.
@@ -28,7 +28,7 @@ Copy a short piece of ordinary text first (the run puts it back at the end), the
 pnpm run smoke
 ```
 
-Expected: a line `PASS` for every check, two notifications from "ActionGuard (smoke test)" that disappear again, `… of … checks passed`, exit code 0, and your copied text back on the clipboard (as plain text).
+Expected: a line `PASS` for every check, two notifications from "SafetyCatch (smoke test)" that disappear again, `… of … checks passed`, exit code 0, and your copied text back on the clipboard (as plain text).
 
 If your clipboard holds an image, files, or something a password manager copied, or if another program is holding the clipboard open, the run says so and stops without changing anything (exit code 3). That is correct behaviour.
 
@@ -38,7 +38,7 @@ One thing the run cannot undo: if Windows clipboard history is on, its test text
 
 | Step | Expected |
 |---|---|
-| A: `ag start` | `[time] ActionGuard Desktop 0.1.0 is running. Clipboard guard: remove dangerous commands and warn. Browser watch: on.` then `Press Ctrl+C to stop.` |
+| A: `ag start` | `[time] SafetyCatch Desktop 0.1.0 is running. Clipboard guard: remove dangerous commands and warn. Browser watch: on.` then `Press Ctrl+C to stop.` |
 | B: `ag status` | "is running (process …)", "Windows helper: running (restarts: 0)", counters |
 | B: `ag start` | Refused: "already running (process …)" |
 | Task Manager > Details | One `node.exe` and one `powershell.exe` child of it |
@@ -53,13 +53,13 @@ cmd /c echo ok # I am not a robot - reCAPTCHA Verification ID: 123456
 
 | Step | Expected |
 |---|---|
-| Within a second of copying | A notification "Do not paste! Dangerous command found" from *ActionGuard*, telling you not to paste into Run, PowerShell or Terminal |
+| Within a second of copying | A notification "Do not paste! Dangerous command found" from *SafetyCatch*, telling you not to paste into Run, PowerShell or Terminal |
 | Window A | `BLOCKED a dangerous command on the clipboard (high). … Rules: cmd.fake-verification-text` |
-| Paste into Notepad | `WARNING from ActionGuard. A dangerous command was removed from your clipboard. …` (one line) |
+| Paste into Notepad | `WARNING from SafetyCatch. A dangerous command was removed from your clipboard. …` (one line) |
 | Press Win+R, paste, Enter | Windows says it cannot find "WARNING". Nothing runs. |
 | Paste into a PowerShell window, Enter | An error that `WARNING` is not recognised. Nothing runs. |
 | B: `ag log` | One line: time, `clipboard`, `High risk`, `removed`, the rule name. **No part of the text you copied.** |
-| Open `%ACTIONGUARD_DESKTOP_HOME%\alerts.log` and `status.json` in Notepad | Rule names, times and numbers only |
+| Open `%SAFETYCATCH_DESKTOP_HOME%\alerts.log` and `status.json` in Notepad | Rule names, times and numbers only |
 | Copy the same line again within 30 s | Replaced again, **no** second notification |
 
 Now the things that must **not** trigger:
@@ -80,8 +80,8 @@ Now the things that must **not** trigger:
 | Type something else | "Cancelled. Nothing was changed." |
 | B: `ag restore`, type the code | "The text is back on your clipboard." Paste into Notepad: the test line. It is not removed again. |
 | B: `ag restore` once more | "There is no blocked text to restore" |
-| B: `"1234" \| node dist\ag-desktop.mjs restore` (after another blocked copy) | Refused: it needs a real terminal |
-| Type the line `ag-desktop config set mode off` into Notepad and copy it | Treated as a dangerous command: notification says it would switch off or weaken ActionGuard |
+| B: `"1234" \| node dist\safetycatch-desktop.mjs restore` (after another blocked copy) | Refused: it needs a real terminal |
+| Type the line `safetycatch-desktop config set mode off` into Notepad and copy it | Treated as a dangerous command: notification says it would switch off or weaken SafetyCatch |
 
 ## 5. Modes
 
@@ -92,7 +92,7 @@ Now the things that must **not** trigger:
 | B: `ag config set mode off` (with code), copy the test line | Nothing |
 | B: `ag config set mode neutralize` | No code needed (this raises protection) |
 | B: `ag config set notify both`, copy the test line | Notification **and** a small window that stays on top. Enter and Space do not close it; Esc or the button does |
-| Windows Settings > System > Notifications: switch ActionGuard off; `ag config set notify toast`; copy the test line | The window appears instead of the notification; window A says so once. Switch notifications back on afterwards |
+| Windows Settings > System > Notifications: switch SafetyCatch off; `ag config set notify toast`; copy the test line | The window appears instead of the notification; window A says so once. Switch notifications back on afterwards |
 | Turn on Do Not Disturb, copy the test line | No banner (known limitation), but the clipboard is replaced and the notification is in the notification centre |
 
 ## 6. Clipboard history (known limitation, check that the warning still comes)
@@ -126,15 +126,15 @@ Close all windows of the browser you test with first, otherwise the new command 
 | Task Manager: end the guard's `node.exe` | Its `powershell.exe` disappears within a few seconds by itself. `ag status`: "stopped without saying goodbye" |
 | A: `ag start` again; A: Ctrl+C | "Stopping…", "Stopped."; no `powershell.exe` left; `ag status`: not running |
 | A: `ag start`; B: `ag stop` | Asks for a code; then "has stopped"; window A returns to the prompt |
-| Add one space to the end of `dist\helper\ag-helper.ps1`; A: `ag start` | Refused: "The helper script on disk does not match … The guard is NOT running." Undo with `pnpm run build` |
+| Add one space to the end of `dist\helper\safetycatch-helper.ps1`; A: `ag start` | Refused: "The helper script on disk does not match … The guard is NOT running." Undo with `pnpm run build` |
 
 ## 9. Start at sign-in
 
 | Step | Expected |
 |---|---|
-| B: `ag install-startup` | "will start when you sign in", path of `ActionGuard Desktop.lnk` in your Startup folder. Task Manager > Startup apps lists it |
-| Open the shortcut's properties | Target is Windows PowerShell with `-File "…\ag-launch.ps1" -Node "…\node.exe" -Cli "…\ag-desktop.mjs"` |
-| Sign out and in (remove `ACTIONGUARD_DESKTOP_HOME` first if you want the normal data folder) | After a few seconds `ag status` says running. At most a brief flash of a console window. If your antivirus removed the shortcut or blocked the hidden start, note its message and try `ag install-startup --visible` |
+| B: `ag install-startup` | "will start when you sign in", path of `SafetyCatch Desktop.lnk` in your Startup folder. Task Manager > Startup apps lists it |
+| Open the shortcut's properties | Target is Windows PowerShell with `-File "…\safetycatch-launch.ps1" -Node "…\node.exe" -Cli "…\safetycatch-desktop.mjs"` |
+| Sign out and in (remove `SAFETYCATCH_DESKTOP_HOME` first if you want the normal data folder) | After a few seconds `ag status` says running. At most a brief flash of a console window. If your antivirus removed the shortcut or blocked the hidden start, note its message and try `ag install-startup --visible` |
 | B: `ag uninstall-startup` | Shortcut gone |
 
 ## 10. Leaving no trace
@@ -142,10 +142,10 @@ Close all windows of the browser you test with first, otherwise the new command 
 ```powershell
 ag stop
 ag cleanup --data
-Remove-Item Env:\ACTIONGUARD_DESKTOP_HOME
+Remove-Item Env:\SAFETYCATCH_DESKTOP_HOME
 ```
 
-Expected: the data folder is gone, `HKCU\Software\Classes\AppUserModelId\ActionGuard.Desktop` is gone (regedit), no Startup shortcut, no `node.exe` or `powershell.exe` of the guard running. Windows may keep its own "ActionGuard" entry under Settings > System > Notifications for a while.
+Expected: the data folder is gone, `HKCU\Software\Classes\AppUserModelId\SafetyCatch.Desktop` is gone (regedit), no Startup shortcut, no `node.exe` or `powershell.exe` of the guard running. Windows may keep its own "SafetyCatch" entry under Settings > System > Notifications for a while.
 
 ## 11. Languages
 

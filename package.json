@@ -1,13 +1,13 @@
 {
-  "name": "actionguard-desktop",
+  "name": "safetycatch-clipboard-guard",
   "version": "0.1.0",
-  "description": "Desktop guard of the ActionGuard suite: warns about and removes dangerous paste-and-run commands on the clipboard (ClickFix, FileFix) and raises an alarm when a browser is started in a remote-control mode used to steal sign-in cookies. Windows first.",
+  "description": "Desktop guard of the SafetyCatch suite: warns about and removes dangerous paste-and-run commands on the clipboard (ClickFix, FileFix) and raises an alarm when a browser is started in a remote-control mode used to steal sign-in cookies. Windows first.",
   "license": "Apache-2.0",
-  "author": "The ActionGuard Authors",
+  "author": "The SafetyCatch Authors",
   "type": "module",
   "private": true,
   "bin": {
-    "ag-desktop": "dist/ag-desktop.mjs"
+    "safetycatch-desktop": "dist/safetycatch-desktop.mjs"
   },
   "files": [
     "dist",
@@ -38,7 +38,7 @@
     "windows"
   ],
   "dependencies": {
-    "actionguard-engine": "link:../actionguard-engine"
+    "safetycatch-engine": "link:../safetycatch-engine"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

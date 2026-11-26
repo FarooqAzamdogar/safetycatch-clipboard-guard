@@ -8,7 +8,7 @@ Thank you for helping. This program reads the clipboard, so changes are reviewed
 - The engine must sit next to this folder and be built first:
 
   ```powershell
-  cd ..\actionguard-engine; pnpm install --frozen-lockfile; pnpm run build; cd ..\actionguard-desktop
+  cd ..\safetycatch-engine; pnpm install --frozen-lockfile; pnpm run build; cd ..\safetycatch-clipboard-guard
   pnpm install --frozen-lockfile
   pnpm run check
   ```
@@ -19,7 +19,7 @@ Thank you for helping. This program reads the clipboard, so changes are reviewed
 |---|---|
 | `pnpm run typecheck` | `tsc --noEmit` (strict, `erasableSyntaxOnly`) |
 | `pnpm test` | Node's test runner on the TypeScript sources. On Windows a few tests start the real PowerShell helper, idle: they never read or write the clipboard and show no notification. |
-| `pnpm run build` | `dist/ag-desktop.mjs` (a small launcher that turns on Node's compile cache) and the program file it loads (`dist/ag-desktop-bin-*.mjs`, engine bundled), plus `dist/helper/*.ps1`, after checking the helper hashes |
+| `pnpm run build` | `dist/safetycatch-desktop.mjs` (a small launcher that turns on Node's compile cache) and the program file it loads (`dist/safetycatch-desktop-bin-*.mjs`, engine bundled), plus `dist/helper/*.ps1`, after checking the helper hashes |
 | `pnpm run check` | typecheck + test + build. **Must pass before a pull request is merged.** |
 | `pnpm run knip` | Lists unused files, exports and dependencies with [Knip](https://knip.dev) (fetched by `pnpm dlx`, not a dependency; CI runs it on Linux) |
 | `pnpm run pin-helper` | Recompute the SHA-256 of `helper/*.ps1` into `src/platform/windows/pinned.ts` (`-- --check` only verifies) |
@@ -29,14 +29,14 @@ Thank you for helping. This program reads the clipboard, so changes are reviewed
 Run from source with a separate data folder so you do not disturb an installed guard:
 
 ```powershell
-$env:ACTIONGUARD_DESKTOP_HOME = "$env:TEMP\ag-dev"; node src\bin.ts status
+$env:SAFETYCATCH_DESKTOP_HOME = "$env:TEMP\ag-dev"; node src\bin.ts status
 ```
 
 ## Layout
 
 ```
-helper/ag-helper.ps1    the only code that touches Windows APIs (clipboard, processes, notifications, shortcut)
-helper/ag-launch.ps1    started by the optional Startup shortcut
+helper/safetycatch-helper.ps1    the only code that touches Windows APIs (clipboard, processes, notifications, shortcut)
+helper/safetycatch-launch.ps1    started by the optional Startup shortcut
 src/core/               pure decision logic: pre-filter, clipboard policy, guard, command-line parsing, launch scoring, alert text, log records
 src/platform/           the PlatformAdapter interface; windows/ implements it over the helper (protocol, lifecycle, hash check)
 src/i18n/               message catalogs
@@ -58,7 +58,7 @@ scripts/                build, pin-helper, smoke
 
 ## Changing detection
 
-- **Dangerous commands** are recognised by `actionguard-engine`. Missed or wrongly flagged commands are engine issues: add the case to the engine's corpus there. This project's part is the pre-filter (`src/core/prefilter.ts`): it must pass everything the engine rates high or critical. `test/prefilter.test.ts` checks it against the engine's rule examples and corpus; if you add a word to the engine's vocabulary, that test tells you when the pre-filter needs it too.
+- **Dangerous commands** are recognised by `safetycatch-engine`. Missed or wrongly flagged commands are engine issues: add the case to the engine's corpus there. This project's part is the pre-filter (`src/core/prefilter.ts`): it must pass everything the engine rates high or critical. `test/prefilter.test.ts` checks it against the engine's rule examples and corpus; if you add a word to the engine's vocabulary, that test tells you when the pre-filter needs it too.
 - **Browser launches** are scored in `src/core/launch-score.ts` from three things: the switches, the profile folder and the program that started the browser. To change a judgement, add a fixture to `DEVELOPER` or `SUSPICIOUS` in `test/launch.test.ts` first (command lines are data, not attack strings, and can be written out). A developer fixture must never reach `high`. Update the table in `docs/HOW_IT_WORKS.md`.
 - New rule ids are lowercase words separated by dots or hyphens (`proc.debug-port`, `ctx.parent-gone`); they are the only free-form thing that reaches the log.
 

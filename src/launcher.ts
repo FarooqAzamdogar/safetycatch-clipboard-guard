@@ -1,9 +1,9 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Entry point of the built `ag-desktop` command (dist/ag-desktop.mjs). It
+// Entry point of the built `safetycatch-desktop` command (dist/safetycatch-desktop.mjs). It
 // turns on Node's on-disk compile cache, so every start after the first (at
-// sign-in, and every `ag-desktop status` or `alerts`) reuses the compiled
+// sign-in, and every `safetycatch-desktop status` or `alerts`) reuses the compiled
 // program instead of compiling it again, and then loads the program
 // (src/bin.ts). The build keeps the program in a separate file next to this
 // one so that it is compiled after the cache is on. If the cache cannot be

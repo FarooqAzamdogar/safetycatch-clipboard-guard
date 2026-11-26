@@ -1,10 +1,10 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Pure rules about clipboard content: which content is off limits, and how
 // long text is cut into pieces the engine can analyse.
 
-import { MAX_INPUT_CHARS } from 'actionguard-engine';
+import { MAX_INPUT_CHARS } from 'safetycatch-engine';
 
 /**
  * Clipboard formats an application adds to say "do not record or process
@@ -82,7 +82,7 @@ export function analysisWindows(text: string): string[] {
 // command back. The engine cannot know about this program, so the guard
 // checks for it itself.
 const SELF_TAMPER_RE =
-  /(?<![a-z0-9_-])ag-desktop(?:\.mjs|\.cmd|\.ps1)?["']?\s{1,8}(?:[-a-z]{1,20}\s{1,8}){0,2}(?:restore|stop|uninstall-startup|cleanup|config\s{1,8}set\s{1,8}(?:mode\s{1,8}(?:off|warn)|browserwatch\s{1,8}off))(?![a-z0-9-])/i;
+  /(?<![a-z0-9_-])safetycatch-desktop(?:\.mjs|\.cmd|\.ps1)?["']?\s{1,8}(?:[-a-z]{1,20}\s{1,8}){0,2}(?:restore|stop|uninstall-startup|cleanup|config\s{1,8}set\s{1,8}(?:mode\s{1,8}(?:off|warn)|browserwatch\s{1,8}off))(?![a-z0-9-])/i;
 
 /** Rule id recorded when pasted text would switch off or weaken this program. */
 export const SELF_PROTECT_RULE = 'desktop.self-protect';

@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Builds the words of an alert.
@@ -9,7 +9,7 @@
 // it: not the text, not an excerpt, not a host name from inside it. A rule
 // title is used only when it is a fixed sentence without placeholders.
 
-import { listRules, translate } from 'actionguard-engine';
+import { listRules, translate } from 'safetycatch-engine';
 
 import { isRtl, t } from '../i18n/index.ts';
 import type { NotifyRequest, NotifyStyle } from '../platform/adapter.ts';

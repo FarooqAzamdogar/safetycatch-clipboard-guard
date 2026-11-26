@@ -1,5 +1,5 @@
-ActionGuard Desktop (actionguard-desktop)
-Copyright 2026 The ActionGuard Authors
+SafetyCatch Desktop (safetycatch-clipboard-guard)
+Copyright 2026 The SafetyCatch Authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -9,14 +9,14 @@ reused under the Creative Commons Attribution 4.0 International licence
 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
 
 -------------------------------------------------------------------------------
-Third-party code and data in the distributed program (dist/ag-desktop.mjs)
+Third-party code and data in the distributed program (dist/safetycatch-desktop.mjs)
 -------------------------------------------------------------------------------
 
-actionguard-engine 0.1.0 (bundled)
-  Copyright 2026 The ActionGuard Authors
+safetycatch-engine 0.1.0 (bundled)
+  Copyright 2026 The SafetyCatch Authors
   License: Apache-2.0; its detection rules and data: CC-BY-4.0
 
-tldts and tldts-core 7.6.0 (bundled through actionguard-engine)
+tldts and tldts-core 7.6.0 (bundled through safetycatch-engine)
   Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
   License: MIT - https://github.com/remusao/tldts
 

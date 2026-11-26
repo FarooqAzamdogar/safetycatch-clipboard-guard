@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The running guard and the command line, with a pretend platform.
@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { analyzeCommand } from 'actionguard-engine';
+import { analyzeCommand } from 'safetycatch-engine';
 
 import { EXIT, formatTime, runCli, type CliIo } from '../src/cli.ts';
 import { FORMAT_EXCLUDE } from '../src/core/clipboard-policy.ts';
@@ -68,7 +68,7 @@ test('starting: the lock is taken, watching is switched on, the status file says
     assert.equal(status?.state, 'running');
     assert.equal(status?.pid, process.pid);
     assert.equal(status?.helper, 'running');
-    assert.match(s.lines[0]!, /ActionGuard Desktop 0\.1\.0 is running/);
+    assert.match(s.lines[0]!, /SafetyCatch Desktop 0\.1\.0 is running/);
     assert.deepEqual(s.tasks.map((t) => t.ms).sort((a, b) => a - b), [1000, 5000]);
     await s.svc.stop();
     assert.equal(s.store.readStatus()?.state, 'stopped');
@@ -329,7 +329,7 @@ function cli(over: Partial<CliIo> = {}) {
       asked.push(q);
       return Promise.resolve(typeof state.answer === 'function' ? state.answer(state.code) : state.answer);
     },
-    env: { ACTIONGUARD_DESKTOP_HOME: path.join(temp.dir, 'data'), LANG: 'en_US', SystemRoot: 'C:\\Windows' },
+    env: { SAFETYCATCH_DESKTOP_HOME: path.join(temp.dir, 'data'), LANG: 'en_US', SystemRoot: 'C:\\Windows' },
     platform: 'win32',
     now: clock.now,
     code: () => state.code,
@@ -344,7 +344,7 @@ function cli(over: Partial<CliIo> = {}) {
     },
     pid: process.pid,
     execPath: 'C:\\Program Files\\nodejs\\node.exe',
-    cliPath: 'C:\\Tools\\ActionGuard\\dist\\ag-desktop.mjs',
+    cliPath: 'C:\\Tools\\SafetyCatch\\dist\\safetycatch-desktop.mjs',
     helperDirectory: path.join(temp.dir, 'helper'),
     ...over,
   };
@@ -356,7 +356,7 @@ test('--version and --help', async () => {
   const c = cli();
   try {
     assert.equal(await c.run('--version'), EXIT.ok);
-    assert.equal(c.out[0], `ag-desktop ${PRODUCT.version}`);
+    assert.equal(c.out[0], `safetycatch-desktop ${PRODUCT.version}`);
     assert.equal(await c.run('--help'), EXIT.ok);
     for (const word of ['start', 'check-clipboard', 'status', 'log', 'config', 'install-startup', 'uninstall-startup', 'restore']) assert.ok(c.out.join('\n').includes(word), word);
     assert.equal(await c.run(), EXIT.usage);
@@ -580,7 +580,7 @@ test('start runs until asked to stop, then exits cleanly', async () => {
     const running = c.run('start');
     await flush(60);
     assert.ok(c.state.stopHandler, 'Ctrl+C is wired up');
-    assert.ok(c.out.some((l) => /^\[\d\d:\d\d:\d\d\] ActionGuard Desktop 0\.1\.0 is running/.test(l)));
+    assert.ok(c.out.some((l) => /^\[\d\d:\d\d:\d\d\] SafetyCatch Desktop 0\.1\.0 is running/.test(l)));
     assert.ok(c.out.some((l) => /Press Ctrl\+C to stop/.test(l)));
     c.state.stopHandler!();
     assert.equal(await running, EXIT.ok);
@@ -603,8 +603,8 @@ test('start refuses a helper that fails its check', async () => {
 });
 
 test('on a system without an adapter the guard says so, while status and config still work', async () => {
-  const c = cli({ platform: 'linux', createAdapter: () => null, env: { HOME: '/home/sam', ACTIONGUARD_DESKTOP_HOME: undefined } });
-  c.io.env = { ...c.io.env, ACTIONGUARD_DESKTOP_HOME: path.join(c.temp.dir, 'data') };
+  const c = cli({ platform: 'linux', createAdapter: () => null, env: { HOME: '/home/sam', SAFETYCATCH_DESKTOP_HOME: undefined } });
+  c.io.env = { ...c.io.env, SAFETYCATCH_DESKTOP_HOME: path.join(c.temp.dir, 'data') };
   try {
     for (const command of ['start', 'check-clipboard', 'install-startup', 'uninstall-startup', 'cleanup']) {
       assert.equal(await c.run(command), EXIT.unavailable, command);
@@ -628,9 +628,9 @@ test('install-startup creates the shortcut only on request, and uninstall remove
     assert.equal(await c.run('install-startup', '--visible'), EXIT.ok);
     assert.deepEqual(c.adapter.installed[0]!.spec, {
       target: 'C:\\Program Files\\nodejs\\node.exe',
-      args: '"C:\\Tools\\ActionGuard\\dist\\ag-desktop.mjs" start --background',
-      workingDirectory: 'C:\\Tools\\ActionGuard\\dist',
-      description: 'ActionGuard Desktop: clipboard and browser guard',
+      args: '"C:\\Tools\\SafetyCatch\\dist\\safetycatch-desktop.mjs" start --background',
+      workingDirectory: 'C:\\Tools\\SafetyCatch\\dist',
+      description: 'SafetyCatch Desktop: clipboard and browser guard',
     });
     assert.equal(c.adapter.installed[0]!.directory, undefined, 'the real Startup folder unless a test redirects it');
     assert.match(c.out.join('\n'), /will start when you sign in/);

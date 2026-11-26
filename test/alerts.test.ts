@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Alert wording, the alert log, and the message catalogs.
@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { listRules } from 'actionguard-engine';
+import { listRules } from 'safetycatch-engine';
 
 import { cleanName, cleanRuleIds, formatLogLine, parseLogLine, parseRecent, toRecord, type AlertRecord } from '../src/core/alert-log.ts';
 import { browserAlert, clipboardAlert, staticRuleTitle } from '../src/core/alert-text.ts';
@@ -22,7 +22,7 @@ test('the clipboard alert says what happened, where not to paste, and what was d
   const alert = clipboardAlert({ ...base, outcome: 'neutralized' });
   assert.match(alert.title, /Do not paste/);
   assert.match(alert.body, /dangerous command on your clipboard/);
-  assert.match(alert.body, /ActionGuard removed it/);
+  assert.match(alert.body, /SafetyCatch removed it/);
   for (const place of ['Run', 'PowerShell', 'Terminal']) assert.ok(alert.body.includes(place), place);
   assert.equal(alert.tag, 'clipboard');
   assert.equal(alert.rightToLeft, false);
@@ -51,12 +51,12 @@ test('no rule title with a placeholder is ever used in an alert', () => {
 
 test('the window text explains risk and next steps, and offers the restore path only after a removal', () => {
   const removed = clipboardAlert({ ...base, outcome: 'neutralized' }).long;
-  for (const part of ['What happened', 'Why it is risky', 'What to do', 'If you already pasted', 'ag-desktop restore', '10 minutes']) assert.ok(removed.includes(part), part);
-  assert.ok(!clipboardAlert({ ...base, outcome: 'warned' }).long.includes('ag-desktop restore'));
+  for (const part of ['What happened', 'Why it is risky', 'What to do', 'If you already pasted', 'safetycatch-desktop restore', '10 minutes']) assert.ok(removed.includes(part), part);
+  assert.ok(!clipboardAlert({ ...base, outcome: 'warned' }).long.includes('safetycatch-desktop restore'));
 });
 
-test('a self-protection alert says the command would weaken ActionGuard', () => {
-  assert.match(clipboardAlert({ ...base, outcome: 'neutralized', ruleIds: [SELF_PROTECT_RULE] }).more, /switch off or weaken ActionGuard/);
+test('a self-protection alert says the command would weaken SafetyCatch', () => {
+  assert.match(clipboardAlert({ ...base, outcome: 'neutralized', ruleIds: [SELF_PROTECT_RULE] }).more, /switch off or weaken SafetyCatch/);
 });
 
 test('the browser alert uses the plain sentence from the brief and names the browser from our own table', () => {
@@ -123,7 +123,7 @@ test('the replacement text of every language is harmless when pasted into a shel
     const text = t(locale, 'clip.neutral');
     assert.ok(isShellInert(text), `${locale}: ${text}`);
     assert.equal(neutralText(locale), text);
-    assert.ok(text.includes('ActionGuard'), locale);
+    assert.ok(text.includes('SafetyCatch'), locale);
   }
 });
 
@@ -149,13 +149,13 @@ test('isShellInert rejects anything a shell would act on', () => {
     'WARNING -rf now',
     'start the thing',
     'powershell is mentioned first',
-    'ActionGuard first',
+    'SafetyCatch first',
     '',
     'x'.repeat(401),
   ]) {
     assert.equal(isShellInert(bad), false, JSON.stringify(bad));
   }
-  assert.equal(isShellInert('WARNING from ActionGuard. A well-known trick, explained.'), true);
+  assert.equal(isShellInert('WARNING from SafetyCatch. A well-known trick, explained.'), true);
 });
 
 test('a language with unsafe replacement text falls back to English (safety net)', () => {

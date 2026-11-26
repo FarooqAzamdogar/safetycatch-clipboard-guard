@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The real PowerShell helper on Windows: it starts, answers, and above all
@@ -185,8 +185,8 @@ test('the sign-in shortcut is created and removed in a scratch folder (never the
     await adapter.start(noHandlers);
     const before = await adapter.startupStatus(dir);
     assert.equal(before.installed, false);
-    assert.equal(before.location, path.join(dir, 'ActionGuard Desktop.lnk'));
-    const spec = { target: process.execPath, args: `"${path.join(dir, 'my=project', 'ag-desktop.mjs')}" start --background`, workingDirectory: dir, description: 'ActionGuard Desktop: test' };
+    assert.equal(before.location, path.join(dir, 'SafetyCatch Desktop.lnk'));
+    const spec = { target: process.execPath, args: `"${path.join(dir, 'my=project', 'safetycatch-desktop.mjs')}" start --background`, workingDirectory: dir, description: 'SafetyCatch Desktop: test' };
     const installed = await adapter.installStartup(spec, dir);
     assert.equal(installed.installed, true);
     assert.equal(installed.target?.toLowerCase(), process.execPath.toLowerCase());

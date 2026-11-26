@@ -1,9 +1,9 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The Windows platform adapter: every clipboard read, clipboard write,
 // notification, process listing and shortcut goes through the PowerShell
-// helper (helper/ag-helper.ps1). This file only translates between the
+// helper (helper/safetycatch-helper.ps1). This file only translates between the
 // adapter interface and the helper's line protocol.
 
 import { spawn } from 'node:child_process';
@@ -31,8 +31,8 @@ import { verifyHelperFile } from './integrity.ts';
 import { decodeText, encodeText, parseClipboard } from './protocol.ts';
 import { helperArgs, powershellPath } from './startup.ts';
 
-export const HELPER_SCRIPT = 'ag-helper.ps1';
-export const LAUNCHER_SCRIPT = 'ag-launch.ps1';
+export const HELPER_SCRIPT = 'safetycatch-helper.ps1';
+export const LAUNCHER_SCRIPT = 'safetycatch-launch.ps1';
 
 export interface WindowsAdapterOptions {
   /** Folder that holds the helper scripts. Default: next to the program. */

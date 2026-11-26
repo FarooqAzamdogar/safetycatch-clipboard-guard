@@ -1,11 +1,11 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // The running guard: wires the platform adapter to the clipboard guard and
 // the browser watcher, keeps the status file fresh, picks up changed
 // settings, and answers requests from the command line (stop, restore).
 
-import { isAtLeast, type RiskLevel, type Verdict } from 'actionguard-engine';
+import { isAtLeast, type RiskLevel, type Verdict } from 'safetycatch-engine';
 
 import type { Config } from './config.ts';
 import { BrowserWatcher, type LaunchAlert, type ProfileInspector } from './core/browser-watcher.ts';

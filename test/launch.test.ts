@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Reading browser command lines and judging launches: developer tools on one
@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { analyzeCommand, type RiskLevel } from 'actionguard-engine';
+import { analyzeCommand, type RiskLevel } from 'safetycatch-engine';
 
 import { BROWSERS, envInfoFrom, familyOf, isAutomationProfilePath, isInstalledProgramPath, isLocalPath, isRealProfilePath, isRiskyProgramPath, isTempPath, isTestBrowserPath, normalizePath, WATCHED_PROCESS_NAMES } from '../src/core/browsers.ts';
 import { hasSwitch, parseBrowserArgs, programName, splitCommandLine, switchValues } from '../src/core/cmdline.ts';

@@ -1,8 +1,8 @@
-# ActionGuard Desktop - Windows helper
-# Copyright 2026 The ActionGuard Authors
+# SafetyCatch Desktop - Windows helper
+# Copyright 2026 The SafetyCatch Authors
 # SPDX-License-Identifier: Apache-2.0
 #
-# The only part of ActionGuard Desktop that touches Windows APIs. It is started
+# The only part of SafetyCatch Desktop that touches Windows APIs. It is started
 # by the Node service and talks to it over stdin/stdout, one JSON object per
 # line. It makes no decisions: it reports what is on the clipboard and which
 # browser processes exist, and it carries out the few actions the service asks
@@ -126,8 +126,8 @@ $script:LastSeq = $null
 function Initialize-ClipboardSequence {
   $script:SeqTried = $true
   try {
-    Add-Type -Namespace 'ActionGuard' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'
-    $script:SeqApi = ([ActionGuard.ClipboardSequence]::GetClipboardSequenceNumber() -ne 0)
+    Add-Type -Namespace 'SafetyCatch' -Name 'ClipboardSequence' -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();'
+    $script:SeqApi = ([SafetyCatch.ClipboardSequence]::GetClipboardSequenceNumber() -ne 0)
   } catch {
     $script:SeqApi = $false
   }
@@ -217,7 +217,7 @@ function Get-SnapshotFingerprint($Snapshot) {
 function Invoke-ClipboardPoll {
   $seq = $null
   if ($script:SeqApi) {
-    $seq = [ActionGuard.ClipboardSequence]::GetClipboardSequenceNumber()
+    $seq = [SafetyCatch.ClipboardSequence]::GetClipboardSequenceNumber()
     # Nothing was copied since the last complete look: there is nothing to read.
     if (($seq -ne 0) -and ($seq -eq $script:LastSeq)) { return }
   }
@@ -288,7 +288,7 @@ function Invoke-SetClip($Request) {
 # ---------------------------------------------------------------- notifications
 
 $script:Windows = @{}
-$script:ToastGroup = 'actionguard'
+$script:ToastGroup = 'safetycatch'
 
 function Test-AppId([string]$AppId) { return ($AppId -cmatch '\A[A-Za-z0-9.]{3,64}\z') }
 

@@ -1,6 +1,6 @@
-# Threat model: ActionGuard Desktop
+# Threat model: SafetyCatch Desktop
 
-ActionGuard Desktop sits between a person and two attack steps: pasting a command that a web page put on the clipboard, and a browser being restarted so that its sign-in cookies can be copied. To do that it has to look at the clipboard, which is one of the most sensitive places on a computer. This document says what we protect, from whom, where the trust boundaries are, what the design does about each threat, and what it does not do.
+SafetyCatch Desktop sits between a person and two attack steps: pasting a command that a web page put on the clipboard, and a browser being restarted so that its sign-in cookies can be copied. To do that it has to look at the clipboard, which is one of the most sensitive places on a computer. This document says what we protect, from whom, where the trust boundaries are, what the design does about each threat, and what it does not do.
 
 ## Assets
 
@@ -28,7 +28,7 @@ Out of scope: an attacker with administrator or kernel rights, physical access t
  web page / email / chat ──(clipboard text: hostile)──▶ Windows clipboard
                                                              │ read (text only, privacy markers first)
                                                              ▼
-   other processes ──(names, paths, command lines: hostile)─▶ helper/ag-helper.ps1   ← only code touching Windows APIs
+   other processes ──(names, paths, command lines: hostile)─▶ helper/safetycatch-helper.ps1   ← only code touching Windows APIs
                                                              │ stdin/stdout, JSON lines, base64 text
                                                              ▼
    settings, status, request files (%APPDATA%, hostile) ───▶ Node service  ← all decisions
@@ -58,8 +58,8 @@ Everything that crosses a line into the service is validated (`src/platform/wind
 *Risk:* malware that is already running stops the guard, edits `config.json` to `off`, swaps the helper, or deletes the logs.
 
 - **This is not preventable for a per-user program**, and we say so in the README. The guard is meant for the moment *before* malware runs; an attacker who already executes code as the user does not need the clipboard trick.
-- What we do: the helper is restarted with back-off if it dies; `ag-desktop status` shows restarts, and a guard whose heartbeat stopped is reported as "stopped without saying goodbye"; the service's operational log records starts, stops and helper restarts.
-- **The lure itself cannot turn the guard off.** A page that tells the person to paste `ag-desktop stop`, `ag-desktop restore` or `ag-desktop config set mode off` hits the self-protection rule: that text is treated as a dangerous command. And those commands, typed, need a fresh code typed into a real terminal.
+- What we do: the helper is restarted with back-off if it dies; `safetycatch-desktop status` shows restarts, and a guard whose heartbeat stopped is reported as "stopped without saying goodbye"; the service's operational log records starts, stops and helper restarts.
+- **The lure itself cannot turn the guard off.** A page that tells the person to paste `safetycatch-desktop stop`, `safetycatch-desktop restore` or `safetycatch-desktop config set mode off` hits the self-protection rule: that text is treated as a dangerous command. And those commands, typed, need a fresh code typed into a real terminal.
 - *Residual risk:* silent tampering by local malware. The version 2 plan (a signed service running under a separate account, with protected files) addresses this.
 
 ### T3. Clipboard races: paste before the command is replaced (A1)
@@ -84,9 +84,9 @@ Everything that crosses a line into the service is validated (`src/platform/wind
 
 ### T5. Spoofed or abused notifications
 
-*Risk:* a lure imitates an ActionGuard alert to gain trust ("ActionGuard says: paste this to finish the scan"), or another program shows toasts under our name; conversely our own alert is used to scare.
+*Risk:* a lure imitates an SafetyCatch alert to gain trust ("SafetyCatch says: paste this to finish the scan"), or another program shows toasts under our name; conversely our own alert is used to scare.
 
-- An ActionGuard alert **never asks the person to do anything risky**: it never says to paste anything, download, install, sign in or call anyone, has no button other than "close", and contains no link. What it asks for is the opposite (do not paste, close the browser). The only commands it ever mentions are this program's own `ag-desktop restore` and `ag-desktop config set browserWatch off`, in the alert window only, to be typed, and both then ask for a freshly generated code. So "ActionGuard told me to paste this" is recognisable as fake.
+- An SafetyCatch alert **never asks the person to do anything risky**: it never says to paste anything, download, install, sign in or call anyone, has no button other than "close", and contains no link. What it asks for is the opposite (do not paste, close the browser). The only commands it ever mentions are this program's own `safetycatch-desktop restore` and `safetycatch-desktop config set browserWatch off`, in the alert window only, to be typed, and both then ask for a freshly generated code. So "SafetyCatch told me to paste this" is recognisable as fake.
 - Alert text is fixed sentences only, so an attacker cannot inject wording through the clipboard or a process name. The one attacker-chosen string shown anywhere, the file name of the program that started a browser, appears only in the alert window, reduced to letters, digits, spaces, dots, hyphens and underscores, with the remark that a name can be faked.
 - In right-to-left languages inserted values are wrapped in Unicode isolates so they cannot reorder the sentence.
 - *Residual risk:* any program running as the user can show a notification under any application identity, including ours; Windows does not authenticate them for unpackaged programs. A web page can draw a look-alike inside its own window. A packaged, signed app identity (version 2) raises the bar for the first.
@@ -99,7 +99,7 @@ Everything that crosses a line into the service is validated (`src/platform/wind
 - The build fails if a helper does not match its pin; a unit test and a CI step check the same; `.gitattributes` fixes the scripts to LF so the bytes are identical on every checkout.
 - The helper is started without a shell, by absolute path to Windows PowerShell under the Windows folder (not through `PATH`), with fixed arguments. Nothing is passed on its command line except the script path.
 - The helper has no parameters and reads only JSON from standard input. It never builds PowerShell text from data, never uses `Invoke-Expression`, and loads only signed .NET Framework assemblies. The only code it compiles is one constant line that declares the Windows function `GetClipboardSequenceNumber` (compiled in memory by the signed .NET Framework compiler; nothing from outside goes into it). A test scans the script for these constructs and checks that this declaration is the only compiled code.
-- *Residual risk:* (a) an attacker who can write to the installation folder can replace the program and the helper together; the check then proves nothing. (b) There is a short gap between hashing the file and PowerShell reading it. (c) The Startup shortcut runs `ag-launch.ps1` directly, before the program can check it; `install-startup` checks its hash at install time only. All three need code signing to fix properly (version 2).
+- *Residual risk:* (a) an attacker who can write to the installation folder can replace the program and the helper together; the check then proves nothing. (b) There is a short gap between hashing the file and PowerShell reading it. (c) The Startup shortcut runs `safetycatch-launch.ps1` directly, before the program can check it; `install-startup` checks its hash at install time only. All three need code signing to fix properly (version 2).
 
 ### T7. Local files as an attack surface (A2, A3)
 

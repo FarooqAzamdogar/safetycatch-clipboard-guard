@@ -42,7 +42,7 @@ Replace the PowerShell helper, and eventually the Node service, with one small n
 - **Extension side-loading alerts** on their own: `--load-extension` and `--disable-extensions-except` on the real profile, with the folder checked against the browser's own extension store.
 - **DevToolsActivePort tripwire**: Chromium writes this file into the profile folder when started with `--remote-debugging-port=0`; watching the real profile folders for it is event-driven and free. It only covers the "port 0" case, so it is an extra, not a replacement.
 - **Explain the blocked command**: in the alert window, an optional "what would it have done?" view using the engine's decoded payloads, shown locally and never stored.
-- **Cross-check with the browser extension**: the ActionGuard browser extension can tell the desktop guard "this page just wrote to the clipboard" (a local, authenticated channel), which turns a heuristic into near-certainty and identifies the page.
+- **Cross-check with the browser extension**: the SafetyCatch browser extension can tell the desktop guard "this page just wrote to the clipboard" (a local, authenticated channel), which turns a heuristic into near-certainty and identifies the page.
 - **Office and chat targets**: FileFix-style lures aim at File Explorer's address bar and at "paste into the search box"; watch those too once paste targets are visible.
 - **Rate the launcher by signature**: a signed, known publisher as the parent of a remote-controlled browser is strong evidence of a legitimate tool. Needs Authenticode verification (native service).
 - **Group-policy and settings advice** for people who never use the Run box: a one-page guide to turning it off, in plain language (Microsoft's advice exists but is written for administrators).
@@ -52,7 +52,7 @@ Replace the PowerShell helper, and eventually the Node service, with one small n
 
 See README "Limitations". In short: polling race; clipboard history; text only; rules can be studied; the browser watch sees launches, not theft; no protection once malware runs as the user; Windows only; unsigned; translations unreviewed.
 
-## Feedback for actionguard-engine (found while building this)
+## Feedback for safetycatch-engine (found while building this)
 
 - `analyzeCommand` rates text containing "I am not a robot" style wording as **high** even when the text is an ordinary sentence with no command in it (rule `cmd.fake-verification-text` alone). The desktop guard works around this by requiring something command-like next to the wording; a tag or a separate lower level in the engine would be cleaner.
 - `translate(key, locale)` without parameters returns the title with its placeholders removed ("Official installer command for "), so a caller cannot tell from the result that the title needs parameters. The desktop guard uses `listRules()` to find titles without placeholders. An exported helper ("is this title static?") would help.

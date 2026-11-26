@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Judging one browser launch. Pure: it gets the parsed command line, the
@@ -13,7 +13,7 @@
 // See docs/HOW_IT_WORKS.md for the table and its limits. This is a tripwire:
 // an attacker who knows these rules can stay under them.
 
-import type { RiskLevel } from 'actionguard-engine';
+import type { RiskLevel } from 'safetycatch-engine';
 
 import type { ProcessRecord } from '../platform/adapter.ts';
 import {
