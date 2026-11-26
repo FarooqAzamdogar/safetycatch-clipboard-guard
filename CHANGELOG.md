@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Switched from npm to pnpm 11 (`packageManager: pnpm@11.29.0`, `pnpm-lock.yaml`). pnpm keeps one shared copy of each package on disk and hard-links it into every project, which cut the suite's dependency footprint on a development PC. pnpm 11 is used because it is plain JavaScript; pnpm 12 ships an unsigned native executable. Dependency install scripts are not allowed to run (`pnpm-workspace.yaml`). Package scripts chain with `node --run`. The engine is now linked live (`link:../safetycatch-engine`) instead of copied.
 - CI uses `pnpm/action-setup` and current pinned versions of `actions/checkout` and `actions/setup-node`.
+- The helper reads the clipboard's change number (`GetClipboardSequenceNumber`) and opens the clipboard only when it changed, instead of reading and hashing its text four times a second. With the clipboard left alone this cuts the helper's CPU use from about 1.2-2.0 % to 0.4-0.9 % of one core (`docs/PERFORMANCE.md`). This needs one fixed line of C# that PowerShell compiles in memory; the helper's rules, its integrity test, the threat model and `docs/HOW_IT_WORKS.md` say so. Without it (for example under an application control policy) the helper reads the clipboard on every look, as before. Helper hashes re-pinned.
+- `dist/safetycatch-desktop.mjs` is now a small launcher that turns on Node's compile cache and then loads the program file next to it: about 30-40 ms less per start of the command.
+- Requires safetycatch-engine 0.1.1 or later. The guard no longer caps "I am not a robot" wording on its own (the engine rates it low). It still keeps link-only verdicts below "high", because the engine caps them only when one link finding is high, not when several medium ones add up.
+- The smoke run accepts "critical" for the harmless test command (engine 0.1.1 rates the fake-verification combination critical).
+
+### Removed
+
+- Unused code: the prefilter's `ignoreLure` option and 10 exports only used inside their own module. `pnpm run knip` (Knip, run in CI on Linux) checks for unused files, exports and dependencies.
 
 ## [0.1.0] - 2026-11-26
 
