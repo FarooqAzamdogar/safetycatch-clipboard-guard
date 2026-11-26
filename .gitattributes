@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# The helper scripts are verified by SHA-256 before they are started
+# (src/platform/windows/pinned.ts). Their bytes must be identical on every
+# checkout, so line endings are fixed to LF and never converted.
+helper/*.ps1 text eol=lf

@@ -1,0 +1,46 @@
+ActionGuard Desktop (actionguard-desktop)
+Copyright 2026 The ActionGuard Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The launch-scoring tables and word lists we author in src/core/ (browser
+families, profile folders, launcher classes, pre-filter words) may also be
+reused under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+
+-------------------------------------------------------------------------------
+Third-party code and data in the distributed program (dist/ag-desktop.mjs)
+-------------------------------------------------------------------------------
+
+actionguard-engine 0.1.0 (bundled)
+  Copyright 2026 The ActionGuard Authors
+  License: Apache-2.0; its detection rules and data: CC-BY-4.0
+
+tldts and tldts-core 7.6.0 (bundled through actionguard-engine)
+  Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
+  License: MIT - https://github.com/remusao/tldts
+
+Public Suffix List data (embedded in tldts)
+  Source: https://publicsuffix.org/ - maintained by the Mozilla Foundation and contributors
+  License: Mozilla Public License 2.0 - https://mozilla.org/MPL/2.0/
+
+Apache License 2.0 text
+  Obtained from https://www.apache.org/licenses/LICENSE-2.0.txt
+
+-------------------------------------------------------------------------------
+Not distributed
+-------------------------------------------------------------------------------
+
+Development tools (TypeScript, esbuild, @types/node) are not part of the
+distributed program.
+
+The helper scripts (helper/*.ps1) use only components that ship with Windows:
+Windows PowerShell 5.1, the .NET Framework (System.Windows.Forms,
+System.Drawing, System.Management) and the Windows Runtime notification API.
+Nothing from them is copied into this repository.
+
+Public descriptions of attacks and defences that informed the design (no text
+or code copied): Microsoft's clipboard-format documentation, the Chrome for
+Developers note on remote-debugging switches (2025), Elastic Security Labs
+"Katz and Mouse Game", Objective-See's BlockBlock paste protection, and the
+LOLBAS project.

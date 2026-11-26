@@ -1,0 +1,42 @@
+// Copyright 2026 The ActionGuard Authors
+// SPDX-License-Identifier: Apache-2.0
+//
+// Build the distributable program:
+//   dist/ag-desktop.mjs        one ESM file (the engine is bundled in)
+//   dist/helper/ag-helper.ps1  the Windows helper, copied byte for byte
+//   dist/helper/ag-launch.ps1  the sign-in launcher, copied byte for byte
+// The build fails when a helper script does not match the hash compiled into
+// the program, so a release can never ship a helper it would refuse to start.
+
+import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { PINNED_HELPERS } from '../src/platform/windows/pinned.ts';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+for (const [name, expected] of Object.entries(PINNED_HELPERS)) {
+  const actual = createHash('sha256').update(readFileSync(`${root}helper/${name}`)).digest('hex');
+  if (actual !== expected) throw new Error(`helper/${name} does not match its pinned hash. Run: npm run pin-helper`);
+}
+
+if (existsSync(`${root}dist`)) rmSync(`${root}dist`, { recursive: true, force: true });
+
+await build({
+  entryPoints: [`${root}src/bin.ts`],
+  outfile: `${root}dist/ag-desktop.mjs`,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  sourcemap: false,
+  legalComments: 'none',
+  banner: { js: '#!/usr/bin/env node\n// actionguard-desktop. Copyright 2026 The ActionGuard Authors. Apache-2.0.\n// Bundles actionguard-engine (Apache-2.0, rules CC-BY-4.0) and tldts (MIT) with Public Suffix List data (MPL-2.0). See NOTICE.' },
+  logLevel: 'info',
+});
+
+mkdirSync(`${root}dist/helper`, { recursive: true });
+for (const name of Object.keys(PINNED_HELPERS)) copyFileSync(`${root}helper/${name}`, `${root}dist/helper/${name}`);
+console.log('copied helper scripts to dist/helper');

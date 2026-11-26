@@ -1,0 +1,47 @@
+{
+  "name": "actionguard-desktop",
+  "version": "0.1.0",
+  "description": "Desktop guard of the ActionGuard suite: warns about and removes dangerous paste-and-run commands on the clipboard (ClickFix, FileFix) and raises an alarm when a browser is started in a remote-control mode used to steal sign-in cookies. Windows first.",
+  "license": "Apache-2.0",
+  "author": "The ActionGuard Authors",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "ag-desktop": "dist/ag-desktop.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=2 --test-timeout=120000 \"test/**/*.test.ts\"",
+    "build": "node scripts/build.ts",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "start": "node src/bin.ts start",
+    "pin-helper": "node scripts/pin-helper.ts",
+    "smoke": "node scripts/smoke.ts --yes-change-my-clipboard-briefly"
+  },
+  "keywords": [
+    "security",
+    "clickfix",
+    "clipboard",
+    "infostealer",
+    "cookie-theft",
+    "windows"
+  ],
+  "dependencies": {
+    "actionguard-engine": "file:../actionguard-engine"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

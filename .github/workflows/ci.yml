@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      # The guard consumes the engine as "file:../actionguard-engine", so both
+      # repositories are checked out side by side, as they sit on a developer's disk.
+      # Assumption: the engine lives in the same GitHub organisation or account.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: actionguard-desktop
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/actionguard-engine
+          path: actionguard-engine
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install the engine
+        working-directory: actionguard-engine
+        run: npm ci
+      - name: Build the engine
+        working-directory: actionguard-engine
+        run: npm run build
+      - name: Install
+        working-directory: actionguard-desktop
+        run: npm ci
+      - name: Helper hashes are pinned
+        working-directory: actionguard-desktop
+        run: npm run pin-helper -- --check
+      # On Windows this also starts the real PowerShell helper (idle: it does not
+      # touch the clipboard) and checks that no helper process is left behind.
+      # The clipboard smoke run (npm run smoke) is never run in CI.
+      - name: Typecheck, test and build
+        working-directory: actionguard-desktop
+        run: npm run check
+      - name: Audit runtime dependencies
+        working-directory: actionguard-desktop
+        run: npm audit --omit=dev

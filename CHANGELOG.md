@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-26
+
+First version. Windows only.
+
+### Added
+- **Clipboard paste-and-run guard.** Watches for new clipboard text, drops ordinary copies with a cheap pre-filter, analyses the rest with `actionguard-engine` (`analyzeCommand`) and, for high and critical results, replaces the clipboard with a one-line warning (`neutralize`, the default), only warns (`warn`), or does nothing (`off`).
+- Privacy rules: clipboard text is never written to disk or logs; content marked private by its owner (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` = 0, `CanUploadToCloudClipboard` = 0) is never read; entries re-pasted from Windows clipboard history (`ClipboardHistoryItemId`) are checked.
+- `ag-desktop restore`: puts the last blocked text back (kept in memory for 10 minutes by default) after a typed, freshly generated confirmation code.
+- Self-protection rule: a pasted command that would stop, switch off or weaken the guard is treated as dangerous.
+- Honest failure states: "could not check" when analysis fails, and "the clipboard cannot be read right now" (in the guard's window, the status file and `ag-desktop status`) when another program keeps the clipboard open.
+- The guard acts on commands only: a risky link on its own, or "I am not a robot" wording with nothing command-like next to it, is not treated as a dangerous command.
+- **Browser remote-control launch watcher** for Chrome, Edge, Brave, Vivaldi, Opera and Firefox: remote-debugging port or pipe, Marionette, the Firefox debugger server, and headless or extension-loading launches on a profile with sign-ins; scored with the profile folder (real, fresh copy, separate, temporary, test build) and the program that started the browser (test tools, a person at a prompt, unknown, script hosts, programs in Temp or Downloads).
+- Notifications: Windows toast under a per-user application identity, with an always-on-top window as automatic fallback when notifications are turned off (`notify`: `toast`, `window`, `both`).
+- CLI `ag-desktop`: `start`, `stop`, `status`, `check-clipboard`, `log`, `config get|set`, `restore`, `install-startup` (hidden, or `--visible`), `uninstall-startup`, `cleanup`.
+- PowerShell helper (`helper/ag-helper.ps1`) as the only component touching Windows APIs: no compiled code, line protocol over stdin/stdout, SHA-256 pinned and verified before every start, restarted with back-off, exits when the service is gone.
+- Message catalog in English with machine translations (flagged, need native review) for es, fr, pt, ar, hi, ur, id covering alerts, the replacement text and the confirmation prompts.
+- `npm run smoke`: integration run on a real Windows desktop that saves and restores the clipboard text.
