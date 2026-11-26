@@ -361,7 +361,8 @@ test('"I am not a robot" wording alone, with nothing command-like around it, is 
     assert.equal((await guard.handle(clip(text))).action, 'clean', text);
   }
   assert.equal(rec.clipboardWrites.length + rec.notifications.length + rec.logs.length, 0);
-  assert.equal(assessClipboardText(LURE_ONLY, rec.analyze).level, 'medium');
+  // Engine 0.1.1 rates this wording alone as low; older engines needed the guard's own cap (medium). Either is below an alert.
+  assert.ok(['low', 'medium'].includes(assessClipboardText(LURE_ONLY, rec.analyze).level));
 });
 
 test('a risky link inside ordinary text is not "a dangerous command" (links are not this guard’s job)', async () => {
@@ -380,7 +381,8 @@ test('the same link handed to a program that runs it is a dangerous command', as
 
 test('the same wording next to a command is an alert', () => {
   const rec = new Recorder();
-  assert.equal(assessClipboardText(MILD_ATTACK, rec.analyze).level, 'high');
+  // high with engine 0.1.0, critical with 0.1.1: both are alerts.
+  assert.ok(['high', 'critical'].includes(assessClipboardText(MILD_ATTACK, rec.analyze).level));
 });
 
 test('a command hidden behind 150,000 characters of padding is still found', async () => {
