@@ -7,8 +7,8 @@ Record for each run: Windows version and build, Node version, whether Smart App 
 ## 0. Preparation
 
 ```powershell
-cd actionguard-engine;  npm ci; npm run build; cd ..
-cd actionguard-desktop; npm ci; npm run check
+cd actionguard-engine;  pnpm install --frozen-lockfile; pnpm run build; cd ..
+cd actionguard-desktop; pnpm install --frozen-lockfile; pnpm run check
 ```
 
 Use a separate data folder so that the tests do not mix with a guard you already use:
@@ -25,7 +25,7 @@ Open **two** PowerShell windows with those two lines: window A runs the guard, w
 Copy a short piece of ordinary text first (the run puts it back at the end), then:
 
 ```powershell
-npm run smoke
+pnpm run smoke
 ```
 
 Expected: a line `PASS` for every check, two notifications from "ActionGuard (smoke test)" that disappear again, `… of … checks passed`, exit code 0, and your copied text back on the clipboard (as plain text).
@@ -126,7 +126,7 @@ Close all windows of the browser you test with first, otherwise the new command 
 | Task Manager: end the guard's `node.exe` | Its `powershell.exe` disappears within a few seconds by itself. `ag status`: "stopped without saying goodbye" |
 | A: `ag start` again; A: Ctrl+C | "Stopping…", "Stopped."; no `powershell.exe` left; `ag status`: not running |
 | A: `ag start`; B: `ag stop` | Asks for a code; then "has stopped"; window A returns to the prompt |
-| Add one space to the end of `dist\helper\ag-helper.ps1`; A: `ag start` | Refused: "The helper script on disk does not match … The guard is NOT running." Undo with `npm run build` |
+| Add one space to the end of `dist\helper\ag-helper.ps1`; A: `ag start` | Refused: "The helper script on disk does not match … The guard is NOT running." Undo with `pnpm run build` |
 
 ## 9. Start at sign-in
 
@@ -155,4 +155,4 @@ Expected: the data folder is gone, `HKCU\Software\Classes\AppUserModelId\ActionG
 
 | Date | Machine | Result |
 |---|---|---|
-| 2026-11-26 | Windows 11 Pro build 26300, Node 24.14, Smart App Control on, Microsoft Defender | `npm run smoke`: 32 of 32 checks passed (19:00). Two earlier attempts stopped correctly without changing anything because the clipboard held an entry re-pasted from clipboard history, which was then still treated as private; that finding led to the `ClipboardHistoryItemId` rule. Later attempts (from 19:10) stopped correctly because another program was holding the clipboard open (`CLIPBRD_E_CANT_OPEN`, also for plain PowerShell); the running guard reported "The clipboard cannot be read right now" as designed. Steps 2 and 8 partly (start, status, refused `stop` without terminal, stop by request, tampered helper refused, helper killed and restarted, service killed and helper gone) through automated tests and a scripted run of the built program. Steps 3 to 7 and 9 to 11 not yet done by a person at the screen; step 9 only against a scratch folder, not the real Startup folder. |
+| 2026-11-26 | Windows 11 Pro build 26300, Node 24.14, Smart App Control on, Microsoft Defender | `pnpm run smoke`: 32 of 32 checks passed (19:00). Two earlier attempts stopped correctly without changing anything because the clipboard held an entry re-pasted from clipboard history, which was then still treated as private; that finding led to the `ClipboardHistoryItemId` rule. Later attempts (from 19:10) stopped correctly because another program was holding the clipboard open (`CLIPBRD_E_CANT_OPEN`, also for plain PowerShell); the running guard reported "The clipboard cannot be read right now" as designed. Steps 2 and 8 partly (start, status, refused `stop` without terminal, stop by request, tampered helper refused, helper killed and restarted, service killed and helper gone) through automated tests and a scripted run of the built program. Steps 3 to 7 and 9 to 11 not yet done by a person at the screen; step 9 only against a scratch folder, not the real Startup folder. |

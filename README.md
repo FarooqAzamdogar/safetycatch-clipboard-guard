@@ -17,8 +17,8 @@ You need [Node.js](https://nodejs.org/) 22.18 or newer. Windows PowerShell 5.1 i
 
 ```powershell
 # in the ActionGuard folder, once
-cd actionguard-engine;  npm ci;  npm run build;  cd ..
-cd actionguard-desktop; npm ci;  npm run build
+cd actionguard-engine;  pnpm install --frozen-lockfile;  pnpm run build;  cd ..
+cd actionguard-desktop; pnpm install --frozen-lockfile;  pnpm run build
 
 # run the guard in this window (Ctrl+C stops it)
 node dist\ag-desktop.mjs start
@@ -165,13 +165,13 @@ A Node.js service makes every decision. A small PowerShell script (`helper/ag-he
 ## Development
 
 ```powershell
-npm run check      # typecheck + tests + build; must pass before a change is merged
-npm test           # 300+ tests; on Windows a few start the real helper (idle, no clipboard access)
-npm run smoke      # Windows only: real clipboard, real notification; saves and restores your clipboard text
-npm run pin-helper # after editing helper/*.ps1: update the pinned hashes
+pnpm run check      # typecheck + tests + build; must pass before a change is merged
+pnpm test           # 300+ tests; on Windows a few start the real helper (idle, no clipboard access)
+pnpm run smoke      # Windows only: real clipboard, real notification; saves and restores your clipboard text
+pnpm run pin-helper # after editing helper/*.ps1: update the pinned hashes
 ```
 
-The smoke run refuses to start unless called through `npm run smoke`, and stops without changing anything if your clipboard holds something it could not put back (private content, an image, files) or cannot be read. It puts your clipboard text back at the end, but its harmless test texts stay in Windows clipboard history (Win+V) if that is switched on. Manual checks are described in [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
+The smoke run refuses to start unless called through `pnpm run smoke`, and stops without changing anything if your clipboard holds something it could not put back (private content, an image, files) or cannot be read. It puts your clipboard text back at the end, but its harmless test texts stay in Windows clipboard history (Win+V) if that is switched on. Manual checks are described in [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
 
 ## Dependencies
 
@@ -179,7 +179,7 @@ The smoke run refuses to start unless called through `npm run smoke`, and stops 
 |---|---|---|---|
 | [actionguard-engine](../actionguard-engine/) | 0.1.0 (sibling folder) | Apache-2.0, rules CC-BY-4.0 | Analyses clipboard text as a possible paste-and-run command and provides the translated rule titles. Pure TypeScript, no network. Bundled into `dist/ag-desktop.mjs` together with its one dependency, `tldts` 7.6.0 (MIT; Public Suffix List data, MPL-2.0). |
 
-No other runtime dependency and no native add-on. Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. `npm audit --omit=dev`: 0 vulnerabilities (2026-11-26). Windows components used at run time: Windows PowerShell 5.1, the .NET Framework and the Windows notification API, all part of Windows.
+No other runtime dependency and no native add-on. Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. `pnpm audit --prod`: 0 vulnerabilities (2026-11-26). Windows components used at run time: Windows PowerShell 5.1, the .NET Framework and the Windows notification API, all part of Windows.
 
 ## License
 
