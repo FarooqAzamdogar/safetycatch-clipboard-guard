@@ -51,11 +51,11 @@ const COMMAND_WORDS = [
   'add-type', 'add-mppreference', 'set-mppreference', 'set-executionpolicy', 'set-itemproperty', 'new-itemproperty',
   'register-scheduledtask', 'new-service', 'frombase64string', 'downloadstring', 'downloadfile', 'downloaddata', 'webclient',
   'scriptblock', 'encodedcommand', 'executionpolicy', 'windowstyle', 'amsiutils', 'amsi', 'reflection\\.assembly',
-  'io\\.compression', 'net\\.sockets', 'bypass',
+  'io\\.compression', 'net\\.sockets', 'bypass', 'executioncontext', 'newscriptblock',
   // macOS and Linux
   'bash', 'zsh', 'sudo', 'osascript', 'xattr', 'spctl', 'chmod', 'chown', 'base64', 'eval', 'exec', 'ncat', 'netcat', 'socat', 'mkfifo',
   'launchctl', 'crontab', 'systemctl', 'dscl', 'killall', 'csrutil', 'tccutil', 'mkfs', 'authorized_keys', 'histfile', 'keychain',
-  'openssl', 'gunzip', 'nohup', 'setsid', 'telnet',
+  'openssl', 'gunzip', 'nohup', 'setsid', 'telnet', 'busybox', 'urlopen', 'urlretrieve', 'resolve-dnsname',
   // remote-control tools and other things the engine has rules for
   'anydesk', 'teamviewer', 'screenconnect', 'rustdesk', 'ngrok', 'eth_call', 'pastebin',
   // this program: a pasted command that weakens the guard is itself suspicious
@@ -66,7 +66,7 @@ const COMMAND_WORD_RE = new RegExp(`(?<![a-z0-9])(?:${COMMAND_WORDS.join('|')})(
 
 /** Two-word forms of short, common words that only mean something as a pair. */
 const COMMAND_PHRASE_RE =
-  /(?<![a-z0-9])(?:cmd\s{0,3}\/[ckr]|sh\s{1,3}-c|start\s{1,3}(?:\/|"|https?:|\\\\|[a-z]:\\)|reg(?:\.exe)?\s{1,3}(?:add|delete|import|export|save)|net1?\s{1,3}(?:use|user|localgroup|share|start|stop)|sc\s{1,3}(?:create|config|start|stop|delete)|rm\s{1,3}-[a-z]{0,6}[rf]|dd\s{1,3}if=|del\s{1,3}\/|rd\s{1,3}\/s|rmdir\s{1,3}\/s|format\s{1,3}[a-z]:|cipher\s{1,3}\/w|attrib\s{1,3}[+-]|nc\s{1,3}-|defaults\s{1,3}write|security\s{1,3}(?:find|dump|unlock|add)|history\s{1,3}-c|open\s{1,3}-a|\/dev\/(?:tcp|udp)\/|\/etc\/(?:passwd|shadow|sudoers)|~\/\.(?:ssh|bashrc|zshrc|profile|bash_profile))/i;
+  /[&.]\s{0,3}\(\s{0,3}(?:gal|gcm|get-alias|get-command)\s|(?<![a-z0-9])(?:cmd\s{0,3}\/[ckr]|sh\s{1,3}-c|start\s{1,3}(?:\/|"|https?:|\\\\|[a-z]:\\)|reg(?:\.exe)?\s{1,3}(?:add|delete|import|export|save)|net1?\s{1,3}(?:use|user|localgroup|share|start|stop)|sc\s{1,3}(?:create|config|start|stop|delete)|rm\s{1,3}-[a-z]{0,6}[rf]|dd\s{1,3}if=|del\s{1,3}\/|rd\s{1,3}\/s|rmdir\s{1,3}\/s|format\s{1,3}[a-z]:|cipher\s{1,3}\/w|attrib\s{1,3}[+-]|nc\s{1,3}-|defaults\s{1,3}write|security\s{1,3}(?:find|dump|unlock|add)|history\s{1,3}-c|open\s{1,3}-a|\/dev\/(?:tcp|udp)\/|\/etc\/(?:passwd|shadow|sudoers)|~\/\.(?:ssh|bashrc|zshrc|profile|bash_profile))/i;
 
 /** Paths to other computers and link types that open programs instead of pages. */
 const NETWORK_PATH_RE =

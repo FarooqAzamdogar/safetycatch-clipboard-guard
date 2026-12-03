@@ -145,6 +145,13 @@ test('pre-filter never drops what the engine rates high or critical (own samples
   }
 });
 
+test('pre-filter passes the PowerShell forms that hide Invoke-Expression (engine 0.1.15)', () => {
+  for (const text of ['&(gal i?x) $s', '.( gcm *ke-ex*) $t', '$ExecutionContext.InvokeCommand.InvokeScript($t)', "python3 -c \"import urllib.request as u;print(u.urlopen('https://x.example.test').read())\""]) {
+    assert.equal(looksLikeCommand(text).pass, true, text);
+  }
+  for (const text of ['my gal (and her dog) came over', 'GCM settings (see page 4)']) assert.equal(looksLikeCommand(text).pass, false, text);
+});
+
 // The engine keeps a positive example for every rule and a labelled corpus.
 // When the engine's sources sit next to this project (they do in the suite
 // and in CI), check the pre-filter against all of them.
