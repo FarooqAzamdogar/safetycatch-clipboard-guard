@@ -72,8 +72,6 @@ export const EN = {
   // ---- words ------------------------------------------------------------
   'word.on': 'on',
   'word.off': 'off',
-  'word.yes': 'yes',
-  'word.no': 'no',
   'word.unknown': 'unknown',
   'mode.neutralize': 'remove dangerous commands and warn',
   'mode.warn': 'warn only',
